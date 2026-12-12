@@ -86,6 +86,20 @@ return [
             'lock_connection' => env('REDIS_CACHE_LOCK_CONNECTION', 'state'),
         ],
 
+        'state' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_STATE_CONNECTION', 'state'),
+            'lock_connection' => env('REDIS_STATE_CONNECTION', 'state'),
+            'prefix' => env('SESSION_CACHE_PREFIX', 'eh:sess:'),
+        ],
+
+        'session_state' => [
+            'driver' => 'redis',
+            'connection' => env('SESSION_CONNECTION', 'state'),
+            'lock_connection' => env('SESSION_CONNECTION', 'state'),
+            'prefix' => 'eh:sess:',
+        ],
+
         'dynamodb' => [
             'driver' => 'dynamodb',
             'key' => env('AWS_ACCESS_KEY_ID'),

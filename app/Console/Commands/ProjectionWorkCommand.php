@@ -4,19 +4,32 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Services\ReadModel\ProjectionWorker;
 use Illuminate\Console\Command;
 
 class ProjectionWorkCommand extends Command
 {
-    protected $signature = 'ehadis:projection:work {--once : Process one cycle and exit}';
+    protected $signature = 'ehadis:projection:work
+        {--once : Drain available outbox events once and exit}
+        {--batch= : Override batch size}';
+
+    /** @var array<int, string> */
+    protected $aliases = ['ehadis:outbox:work'];
 
     protected $description = 'Consume transactional outbox events and update read-model snapshots and Redis';
 
-    public function handle(): int
+    public function handle(ProjectionWorker $worker): int
     {
-        $this->info('e-hadis projection worker skeleton initialized (outbox loop pending).');
+        $batch = $this->option('batch');
+        $batchSize = is_numeric($batch) ? (int) $batch : null;
 
         if ($this->option('once')) {
+            $total = 0;
+            while (($processed = $worker->runOnce($batchSize)) > 0) {
+                $total += $processed;
+            }
+            $this->info("Processed {$total} outbox event(s).");
+
             return self::SUCCESS;
         }
 
@@ -31,8 +44,13 @@ class ProjectionWorkCommand extends Command
             pcntl_signal(SIGINT, $stop);
         }
 
+        $sleepUs = max(50, (int) config('read_models.outbox.poll_sleep_ms', 250)) * 1000;
+
         while ($running) {
-            sleep(5);
+            $processed = $worker->runOnce($batchSize);
+            if ($processed === 0) {
+                usleep($sleepUs);
+            }
         }
 
         return self::SUCCESS;

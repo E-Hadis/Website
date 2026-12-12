@@ -34,6 +34,20 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Verify Production Image Hygiene
+        run: |
+          docker run --rm --entrypoint sh ehadis-website:ci-smoke -c '
+            set -e
+            test -f resources/docs/tr/index.md
+            test -f public/build/manifest.json
+            for p in tests docs .github kubernetes docker infra skaffold.yaml docker-compose.yml vendor/phpunit; do
+              if [ -e "$p" ]; then
+                echo "Forbidden path present in final image: $p"
+                exit 1
+              fi
+            done
+          '
+
       - name: Run Docker Compose Smoke Test
         run: |
           cp -n .env.example .env || true

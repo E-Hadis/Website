@@ -121,5 +121,16 @@ jobs:
           TYPESENSE_WRITE_KEY: ehadis_typesense_ci_key
         run: |
           cp -n .env.example .env || true
-          php artisan migrate --force
-          php artisan test
+          php artisan migrate:fresh --database=pgsql_direct --force
+          php artisan migrate:rollback --database=pgsql_direct --force
+          php artisan migrate --database=pgsql_direct --force
+          php artisan test --testsuite=Unit,Feature,Integration --log-junit storage/logs/junit.xml
+
+      - name: Upload Test Logs & JUnit Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-test-artifacts
+          path: |
+            storage/logs/
+          if-no-files-found: ignore

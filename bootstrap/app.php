@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\ApplyResponseDeliveryHeaders;
+use App\Http\Middleware\RejectZeroRttMutations;
+use App\Http\Middleware\RequireAdminMfa;
+use App\Http\Middleware\RequireVerifiedEmail;
+use App\Http\Middleware\SessionlessPublic;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,7 +19,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->append([
+            RejectZeroRttMutations::class,
+            ApplyResponseDeliveryHeaders::class,
+        ]);
+
+        $middleware->alias([
+            'sessionless.public' => SessionlessPublic::class,
+            'verified.email' => RequireVerifiedEmail::class,
+            'admin.mfa' => RequireAdminMfa::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

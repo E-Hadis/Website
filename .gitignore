@@ -20,6 +20,9 @@
 /public/storage
 /storage/*.key
 /storage/app/imports
+/storage/app/exports
+*.sql.gz
+*.dump
 /storage/pail
 /vendor
 _ide_helper.php
