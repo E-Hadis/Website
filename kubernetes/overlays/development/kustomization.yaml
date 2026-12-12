@@ -1,0 +1,66 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - services.yaml
+
+images:
+  - name: ghcr.io/e-hadis/website
+    newTag: dev
+
+patches:
+  - target:
+      kind: ConfigMap
+      name: ehadis-config
+    patch: |-
+      - op: replace
+        path: /data/APP_ENV
+        value: development
+      - op: replace
+        path: /data/APP_DEBUG
+        value: "false"
+      - op: replace
+        path: /data/DB_HOST
+        value: postgres.shared-services.svc.cluster.local
+      - op: replace
+        path: /data/DB_PORT
+        value: "5432"
+  - target:
+      kind: Deployment
+      name: ehadis-web
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Deployment
+      name: ehadis-worker
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Deployment
+      name: ehadis-projection-worker
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Deployment
+      name: ehadis-scheduler
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  - target:
+      kind: Job
+      name: ehadis-migrate
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never

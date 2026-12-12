@@ -1,0 +1,51 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: ehadis-website
+
+build:
+  artifacts:
+    - image: ghcr.io/e-hadis/website
+      context: .
+      docker:
+        dockerfile: Dockerfile
+        target: final
+
+manifests:
+  kustomize:
+    paths:
+      - kubernetes/overlays/development
+
+profiles:
+  - name: development
+    build:
+      local:
+        push: false
+      artifacts:
+        - image: ghcr.io/e-hadis/website
+          context: .
+          docker:
+            dockerfile: Dockerfile
+            target: development
+    manifests:
+      kustomize:
+        paths:
+          - kubernetes/overlays/development
+
+  - name: staging
+    build:
+      local:
+        push: true
+    manifests:
+      kustomize:
+        paths:
+          - kubernetes/overlays/staging
+
+  - name: production
+    build:
+      local:
+        push: true
+    manifests:
+      kustomize:
+        paths:
+          - kubernetes/overlays/production

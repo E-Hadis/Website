@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16.6-alpine
+        env:
+          POSTGRES_DB: ehadis
+          POSTGRES_USER: ehadis
+          POSTGRES_PASSWORD: ehadis_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ehadis"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis-cache:
+        image: redis:7.4-alpine
+        command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lfu --save "" --appendonly no
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis-queue:
+        image: redis:7.4-alpine
+        command: redis-server --maxmemory 128mb --maxmemory-policy noeviction --appendonly yes
+        ports:
+          - 6380:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis-state:
+        image: redis:7.4-alpine
+        command: redis-server --maxmemory 128mb --maxmemory-policy noeviction --appendonly yes
+        ports:
+          - 6381:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      typesense:
+        image: typesense/typesense:30.2
+        env:
+          TYPESENSE_DATA_DIR: /data
+          TYPESENSE_API_KEY: ehadis_typesense_ci_key
+        ports:
+          - 8108:8108
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, pgsql, redis, intl, pcntl, bcmath, zip
+          coverage: none
+
+      - name: Install Composer Dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Composer Audit
+        run: composer audit --locked
+
+      - name: Code Style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Static Analysis (PHPStan / Larastan)
+        run: vendor/bin/phpstan analyse --memory-limit=512M
+
+      - name: Run Tests (Real PostgreSQL + Redis + Typesense)
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DIRECT_HOST: 127.0.0.1
+          DB_DIRECT_PORT: 5432
+          DB_DATABASE: ehadis
+          DB_USERNAME: ehadis
+          DB_PASSWORD: ehadis_ci_password
+          CACHE_STORE: redis
+          QUEUE_CONNECTION: redis
+          SESSION_DRIVER: redis
+          SESSION_CONNECTION: state
+          REDIS_CLIENT: phpredis
+          REDIS_CACHE_HOST: 127.0.0.1
+          REDIS_CACHE_PORT: 6379
+          REDIS_QUEUE_HOST: 127.0.0.1
+          REDIS_QUEUE_PORT: 6380
+          REDIS_STATE_HOST: 127.0.0.1
+          REDIS_STATE_PORT: 6381
+          TYPESENSE_HOST: 127.0.0.1
+          TYPESENSE_PORT: 8108
+          TYPESENSE_PROTOCOL: http
+          TYPESENSE_SEARCH_KEY: ehadis_typesense_ci_key
+          TYPESENSE_WRITE_KEY: ehadis_typesense_ci_key
+        run: |
+          cp -n .env.example .env || true
+          php artisan migrate --force
+          php artisan test

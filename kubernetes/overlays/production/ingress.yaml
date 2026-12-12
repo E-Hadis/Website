@@ -1,0 +1,36 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ehadis-web
+  namespace: ehadis
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - e-hadis.net
+        - www.e-hadis.net
+      secretName: ehadis-tls
+  rules:
+    - host: e-hadis.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ehadis-web
+                port:
+                  number: 80
+    - host: www.e-hadis.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ehadis-web
+                port:
+                  number: 80

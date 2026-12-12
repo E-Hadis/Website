@@ -1,0 +1,63 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ehadis-migrate
+  namespace: ehadis
+  labels:
+    app.kubernetes.io/name: ehadis-migrate
+    app.kubernetes.io/part-of: ehadis-website
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ehadis-migrate
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 33
+        runAsGroup: 33
+        fsGroup: 33
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z "$DB_DIRECT_HOST" "${DB_DIRECT_PORT:-5432}"; do
+                echo "Waiting for direct PostgreSQL..."
+                sleep 2
+              done
+          envFrom:
+            - configMapRef:
+                name: ehadis-config
+            - secretRef:
+                name: ehadis-secrets
+      containers:
+        - name: migrate
+          image: ghcr.io/e-hadis/website:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - php
+            - artisan
+            - migrate
+            - --force
+          envFrom:
+            - configMapRef:
+                name: ehadis-config
+            - secretRef:
+                name: ehadis-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

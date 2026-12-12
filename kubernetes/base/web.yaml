@@ -1,0 +1,172 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ehadis-web
+  namespace: ehadis
+  labels:
+    app.kubernetes.io/name: ehadis-web
+    app.kubernetes.io/part-of: ehadis-website
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ehadis-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ehadis-web
+        app.kubernetes.io/part-of: ehadis-website
+    spec:
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 33
+        runAsGroup: 33
+        fsGroup: 33
+      initContainers:
+        - name: wait-for-dependencies
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z "$DB_HOST" "${DB_PORT:-6432}" \
+                && nc -z "$DB_DIRECT_HOST" "${DB_DIRECT_PORT:-5432}" \
+                && nc -z "$REDIS_CACHE_HOST" "${REDIS_CACHE_PORT:-6379}" \
+                && nc -z "$REDIS_QUEUE_HOST" "${REDIS_QUEUE_PORT:-6379}" \
+                && nc -z "$REDIS_STATE_HOST" "${REDIS_STATE_PORT:-6379}" \
+                && nc -z "$TYPESENSE_HOST" "${TYPESENSE_PORT:-8108}"; do
+                echo "Waiting for PostgreSQL, PgBouncer, Redis, and Typesense services..."
+                sleep 2
+              done
+          envFrom:
+            - configMapRef:
+                name: ehadis-config
+            - secretRef:
+                name: ehadis-secrets
+      containers:
+        - name: web
+          image: ghcr.io/e-hadis/website:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - php
+            - artisan
+            - octane:start
+            - --server=frankenphp
+            - --host=0.0.0.0
+            - --port=8000
+            - --workers=4
+          env:
+            - name: XDG_CONFIG_HOME
+              value: /tmp/caddy-config
+            - name: XDG_DATA_HOME
+              value: /tmp/caddy-data
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - sleep 5
+          envFrom:
+            - configMapRef:
+                name: ehadis-config
+            - secretRef:
+                name: ehadis-secrets
+          volumeMounts:
+            - name: shared-storage
+              mountPath: /app/storage/app/shared
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /_health/live
+              port: http
+            periodSeconds: 5
+            failureThreshold: 12
+          readinessProbe:
+            httpGet:
+              path: /_health/ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /_health/live
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: shared-storage
+          persistentVolumeClaim:
+            claimName: ehadis-shared-storage
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ehadis-web
+  namespace: ehadis
+  labels:
+    app.kubernetes.io/name: ehadis-web
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: ehadis-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ehadis-web
+  namespace: ehadis
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ehadis-web
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ehadis-web
+  namespace: ehadis
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ehadis-web

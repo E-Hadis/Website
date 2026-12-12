@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ehadis-shared-storage
+  namespace: ehadis
+  labels:
+    app.kubernetes.io/part-of: ehadis-website
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 10Gi

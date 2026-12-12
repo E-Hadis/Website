@@ -1,0 +1,52 @@
+name: Build & Smoke
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Production Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: final
+          load: true
+          tags: ehadis-website:ci-smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run Docker Compose Smoke Test
+        run: |
+          cp -n .env.example .env || true
+          docker compose up -d --build
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/_health/ready; then
+              echo ""
+              echo "Smoke readiness passed."
+              docker compose down -v
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs app
+          docker compose down -v
+          exit 1
