@@ -72,6 +72,7 @@ class ImportPipelineTest extends IntegrationTestCase
         $outboxCountDuringStaging = null;
 
         $report = $pipeline->execute($sourceVersion, $dbPath, [
+            'step' => 'persons',
             'chunk_size' => 500,
             'on_after_staging' => function () use (&$outboxCountDuringStaging): void {
                 $outboxCountDuringStaging = OutboxEvent::query()->count();
@@ -108,7 +109,7 @@ class ImportPipelineTest extends IntegrationTestCase
         $pipeline->registerMapper($this->makePersonTestMapper(failOnChunkNo: 2, failFlag: $failOnChunk2));
 
         try {
-            $pipeline->execute($sourceVersion, $dbPath, ['chunk_size' => 4]);
+            $pipeline->execute($sourceVersion, $dbPath, ['step' => 'persons', 'chunk_size' => 4]);
             $this->fail('Expected controlled crash on chunk 2.');
         } catch (RuntimeException $e) {
             $this->assertStringContainsString('Simulated crash on chunk 2', $e->getMessage());
@@ -122,6 +123,7 @@ class ImportPipelineTest extends IntegrationTestCase
         // Resume with failure disabled: must skip chunk 1 and complete rows 5..10 with 0 duplicates.
         $failOnChunk2 = false;
         $resumeReport = $pipeline->execute($sourceVersion, $dbPath, [
+            'step' => 'persons',
             'chunk_size' => 4,
             'resume' => true,
         ]);
@@ -150,7 +152,7 @@ class ImportPipelineTest extends IntegrationTestCase
         $pipeline = app(ImportPipeline::class);
         $pipeline->registerMapper($this->makePersonTestMapper());
 
-        $report = $pipeline->execute($sourceVersion, $path, ['chunk_size' => 10]);
+        $report = $pipeline->execute($sourceVersion, $path, ['step' => 'persons', 'chunk_size' => 10]);
 
         $this->assertSame('completed_with_issues', $report['state']);
         $this->assertSame(2, $report['steps']['persons']['inserted']);
@@ -182,13 +184,13 @@ class ImportPipelineTest extends IntegrationTestCase
         $pipeline = app(ImportPipeline::class);
         $pipeline->registerMapper($this->makePersonTestMapper());
 
-        $pipeline->execute($sv1, $path1, ['chunk_size' => 10]);
+        $pipeline->execute($sv1, $path1, ['step' => 'persons', 'chunk_size' => 10]);
         $person = Person::query()->firstOrFail();
         $this->assertSame('أبو هريرة', $person->canonical_name_ar);
 
         // Re-run with identical source -> unchanged = 1, 0 new outbox events!
         $outboxBefore = OutboxEvent::query()->count();
-        $reReport = $pipeline->execute($sv1, $path1, ['chunk_size' => 10]);
+        $reReport = $pipeline->execute($sv1, $path1, ['step' => 'persons', 'chunk_size' => 10]);
         $this->assertSame(1, $reReport['steps']['persons']['unchanged']);
         $this->assertSame(0, $reReport['steps']['persons']['updated']);
         $this->assertSame($outboxBefore, OutboxEvent::query()->count());

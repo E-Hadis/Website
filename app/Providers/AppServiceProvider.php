@@ -9,6 +9,10 @@ use App\Policies\AdminPolicy;
 use App\Policies\ContributionPolicy;
 use App\Policies\EditorialPolicy;
 use App\Services\ContributorService;
+use App\Services\Import\ImportPipeline;
+use App\Services\Import\Mappers\AlemMapper;
+use App\Services\Import\Mappers\BookMapper;
+use App\Services\Import\Mappers\RawiMapper;
 use App\Services\ReadModel\Builders\DictionaryProjectionBuilder;
 use App\Services\ReadModel\Builders\EditionCatalogProjectionBuilder;
 use App\Services\ReadModel\Builders\EntityUrlsProjectionBuilder;
@@ -44,6 +48,12 @@ class AppServiceProvider extends ServiceProvider
                 new SlugResolverProjectionBuilder($statusResolver),
                 new EntityUrlsProjectionBuilder($statusResolver, $app->make(RouteDictionary::class)),
             ]);
+        });
+
+        $this->app->afterResolving(ImportPipeline::class, static function (ImportPipeline $pipeline): void {
+            $pipeline->registerMapper(new BookMapper);
+            $pipeline->registerMapper(new RawiMapper);
+            $pipeline->registerMapper(new AlemMapper);
         });
     }
 

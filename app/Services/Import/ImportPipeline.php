@@ -22,6 +22,8 @@ class ImportPipeline
      */
     public const CANONICAL_STEP_ORDER = [
         'books',
+        'rawis',
+        'alems',
         'persons',
         'hadiths',
         'isnad',

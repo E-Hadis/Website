@@ -20,7 +20,7 @@ final class PersonProjectionBuilder implements ProjectionBuilderInterface
     public function resolveTargetsFromOutbox(OutboxEvent $event): array
     {
         $table = (string) ($event->payload['table'] ?? '');
-        if (! in_array($table, ['persons', 'person_names', 'person_roles'], true)) {
+        if (! in_array($table, ['persons', 'person_names', 'person_roles', 'person_biographies', 'person_date_assertions', 'person_places', 'person_relationships'], true)) {
             return [];
         }
 

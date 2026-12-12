@@ -32,6 +32,7 @@ final class OutboxTriggerInstaller
         'jobs',
         'failed_jobs',
         'job_batches',
+        'person_identity_candidates',
     ];
 
     public static function install(string $table, string $aggregateType, string $aggregateIdColumn = 'id'): void
