@@ -12,7 +12,7 @@ data:
   OCTANE_SERVER: "frankenphp"
   DB_CONNECTION: "pgsql"
   DB_HOST: "pgbouncer.shared-services.svc.cluster.local"
-  DB_PORT: "6432"
+  DB_PORT: "5432"
   DB_DIRECT_HOST: "postgres.shared-services.svc.cluster.local"
   DB_DIRECT_PORT: "5432"
   DB_DATABASE: "ehadis"

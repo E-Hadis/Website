@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
@@ -61,7 +63,8 @@ class HealthAndRuntimeTest extends TestCase
         $this->assertSame('redis', config('cache.default'));
         $this->assertSame('redis', config('queue.default'));
         $this->assertSame('shared', config('filesystems.default'));
-        $this->assertArrayNotHasKey('s3', config('filesystems.disks'));
+        $this->assertSame(storage_path('app/shared'), config('filesystems.disks.shared.root'));
+        $this->assertEmpty(config('filesystems.disks.s3.endpoint'));
     }
 
     public function test_pgbouncer_handles_100_consecutive_parameterized_prepared_queries(): void
@@ -94,7 +97,7 @@ class HealthAndRuntimeTest extends TestCase
     public function test_shared_storage_disk_reads_and_writes(): void
     {
         $disk = Storage::disk('shared');
-        $probe = '.runtime-probe-' . uniqid('', true);
+        $probe = '.runtime-probe-'.uniqid('', true);
 
         $this->assertTrue($disk->put($probe, 'ehadis-ok'));
         $this->assertSame('ehadis-ok', $disk->get($probe));

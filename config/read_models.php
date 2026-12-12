@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'key_prefix' => env('READ_MODEL_KEY_PREFIX', 'eh'),
     'schema_version' => 'v1',
