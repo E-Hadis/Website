@@ -27,6 +27,7 @@ use App\Services\ReadModel\Builders\HadithProjectionBuilder;
 use App\Services\ReadModel\Builders\IsnadGraphBuilder;
 use App\Services\ReadModel\Builders\PersonProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranAudioManifestProjectionBuilder;
+use App\Services\ReadModel\Builders\QuranMealProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranMetadataProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranSurahProjectionBuilder;
 use App\Services\ReadModel\Builders\ScriptureRelationProjectionBuilder;
@@ -64,6 +65,7 @@ class AppServiceProvider extends ServiceProvider
                 new QuranSurahProjectionBuilder,
                 new QuranMetadataProjectionBuilder,
                 new QuranAudioManifestProjectionBuilder,
+                new QuranMealProjectionBuilder,
                 new ScriptureRelationProjectionBuilder,
                 new SharedTopicCandidateBuilder,
                 new TopicProjectionBuilder,
