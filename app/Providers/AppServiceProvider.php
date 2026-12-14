@@ -25,11 +25,13 @@ use App\Services\ReadModel\Builders\EditionCatalogProjectionBuilder;
 use App\Services\ReadModel\Builders\EntityUrlsProjectionBuilder;
 use App\Services\ReadModel\Builders\HadithProjectionBuilder;
 use App\Services\ReadModel\Builders\IsnadGraphBuilder;
+use App\Services\ReadModel\Builders\NarrationDetailBuilder;
 use App\Services\ReadModel\Builders\PersonProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranAudioManifestProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranMealProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranMetadataProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranSurahProjectionBuilder;
+use App\Services\ReadModel\Builders\QuranTransliterationBuilder;
 use App\Services\ReadModel\Builders\ScriptureRelationProjectionBuilder;
 use App\Services\ReadModel\Builders\SharedTopicCandidateBuilder;
 use App\Services\ReadModel\Builders\SlugResolverProjectionBuilder;
@@ -61,11 +63,13 @@ class AppServiceProvider extends ServiceProvider
                 new PersonProjectionBuilder,
                 new WorkProjectionBuilder($contributors),
                 new HadithProjectionBuilder,
+                new NarrationDetailBuilder,
                 new IsnadGraphBuilder,
                 new QuranSurahProjectionBuilder,
                 new QuranMetadataProjectionBuilder,
                 new QuranAudioManifestProjectionBuilder,
                 new QuranMealProjectionBuilder,
+                new QuranTransliterationBuilder,
                 new ScriptureRelationProjectionBuilder,
                 new SharedTopicCandidateBuilder,
                 new TopicProjectionBuilder,

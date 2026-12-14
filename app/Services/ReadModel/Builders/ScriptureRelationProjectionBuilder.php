@@ -62,6 +62,31 @@ final class ScriptureRelationProjectionBuilder implements ProjectionBuilderInter
                     $targets['hadith:'.$r->hadith_id] = new ProjectionTarget('hadith', (int) $r->hadith_id, 'global', 'relations');
                 }
             }
+
+            // Also capture OLD/NEW FK refs when a relation is moved or deleted (§6.4.1 / TASK-0402).
+            foreach (['affected_old_refs', 'affected_new_refs'] as $refKey) {
+                $refs = $event->payload[$refKey] ?? [];
+                if (! is_array($refs)) {
+                    continue;
+                }
+                foreach ($refs as $ref) {
+                    if (! is_array($ref)) {
+                        continue;
+                    }
+                    if (isset($ref['verse_id']) && is_numeric($ref['verse_id'])) {
+                        $vid = (int) $ref['verse_id'];
+                        $targets['quran_verse:'.$vid] = new ProjectionTarget('quran_verse', $vid, 'global', 'relations');
+                        $sid = $conn->table('quran_verses')->where('id', $vid)->value('surah_id');
+                        if (is_numeric($sid)) {
+                            $targets['quran_surah:'.$sid] = new ProjectionTarget('quran_surah', (int) $sid, 'global', 'related_hadiths');
+                        }
+                    }
+                    if (isset($ref['hadith_id']) && is_numeric($ref['hadith_id'])) {
+                        $hid = (int) $ref['hadith_id'];
+                        $targets['hadith:'.$hid] = new ProjectionTarget('hadith', $hid, 'global', 'relations');
+                    }
+                }
+            }
         } elseif ($table === 'verse_relations') {
             foreach ($conn->table('verse_relations')->whereIn('id', $rowIds)->get(['from_verse_id', 'to_verse_id']) as $r) {
                 $targets['quran_verse:'.$r->from_verse_id] = new ProjectionTarget('quran_verse', (int) $r->from_verse_id, 'global', 'relations');
@@ -92,6 +117,14 @@ final class ScriptureRelationProjectionBuilder implements ProjectionBuilderInter
                 ->limit(100)
                 ->get(['vr.id', 'vr.from_verse_id', 'vr.to_verse_id', 'srt.code as type', 'vr.review_state']);
 
+            $dependencies = [];
+            foreach ($hadithLinks as $r) {
+                $dependencies[] = ['source_type' => 'scripture_relation', 'source_id' => (int) $r->id];
+            }
+            foreach ($verseLinks as $r) {
+                $dependencies[] = ['source_type' => 'scripture_relation', 'source_id' => (int) $r->id];
+            }
+
             return BuiltProjection::publishable([
                 'verse_id' => $target->entityId,
                 'direct_hadiths' => $hadithLinks->map(static fn (object $r): array => [
@@ -108,7 +141,7 @@ final class ScriptureRelationProjectionBuilder implements ProjectionBuilderInter
                     'type' => (string) $r->type,
                     'review_state' => (string) $r->review_state,
                 ])->all(),
-            ], []);
+            ], $dependencies);
         }
 
         if ($target->entityType === 'quran_surah' && $target->projectionKind === 'related_hadiths') {
