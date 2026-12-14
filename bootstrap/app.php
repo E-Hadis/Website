@@ -6,6 +6,7 @@ use App\Http\Middleware\ApplyResponseDeliveryHeaders;
 use App\Http\Middleware\RejectZeroRttMutations;
 use App\Http\Middleware\RequireAdminMfa;
 use App\Http\Middleware\RequireVerifiedEmail;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SessionlessPublic;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append([
             RejectZeroRttMutations::class,
             ApplyResponseDeliveryHeaders::class,
+            SecurityHeaders::class,
         ]);
 
         $middleware->alias([

@@ -10,3 +10,4 @@ resources:
   - scheduler.yaml
   - migration-job.yaml
   - network-policy.yaml
+  - hpa-pdb.yaml

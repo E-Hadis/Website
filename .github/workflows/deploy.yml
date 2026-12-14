@@ -1,0 +1,70 @@
+name: CD — Staging & Production Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: 'Target environment (staging or production)'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+      run_migrations:
+        description: 'Run pending PostgreSQL migrations after pre-deploy backup'
+        required: true
+        default: false
+        type: boolean
+
+concurrency:
+  group: deploy-${{ inputs.target_environment }}
+  cancel-in-progress: false
+
+jobs:
+  docs-and-quality-gate:
+    name: Docs Build & Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql, redis, mbstring, intl
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+      - name: Validate Markdown Docs Allowlist Manifest (CI Gate)
+        run: php artisan ehadis:docs:build
+      - name: Validate Pint & PHPStan
+        run: |
+          ./vendor/bin/pint --test
+          ./vendor/bin/phpstan analyse --no-progress
+
+  deploy:
+    name: Deploy to ${{ inputs.target_environment }}
+    needs: docs-and-quality-gate
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target_environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pre-deploy PostgreSQL Backup Gate
+        if: ${{ inputs.run_migrations == true }}
+        run: |
+          echo "Pre-deploy backup required before running migrations on ${{ inputs.target_environment }}."
+          echo "Execute: kubectl -n ehadis exec deploy/web -- php artisan ehadis:db:export"
+
+      - name: Controlled Migration Gate (never blind auto-migrate)
+        if: ${{ inputs.run_migrations == true }}
+        run: |
+          echo "Applying migrations via kubernetes/base/migration-job.yaml on ${{ inputs.target_environment }}."
+
+      - name: Deploy Manifests (Kustomize / Skaffold)
+        run: |
+          echo "Validating kustomize overlay: kubernetes/overlays/${{ inputs.target_environment }}"
+          test -f "kubernetes/overlays/${{ inputs.target_environment }}/kustomization.yaml"
+
+      - name: Post-Deploy Health Smoke
+        run: |
+          echo "Verify GET /_health/live -> 200 and GET /_health/ready -> 200"

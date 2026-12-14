@@ -48,6 +48,8 @@ class InstallCommand extends Command
         if ((bool) $this->option('fresh')) {
             $this->info('Dropping existing tables on pgsql_direct...');
             $this->call('db:wipe', ['--database' => 'pgsql_direct', '--force' => true]);
+            DB::purge('pgsql_direct');
+            DB::reconnect('pgsql_direct');
         }
 
         if ($importPath !== null) {
