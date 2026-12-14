@@ -120,4 +120,80 @@ final class TranslationService
             ];
         });
     }
+
+    /**
+     * Publish a community-approved translation revision (20+AI) through the canonical write path (TASK-0604).
+     *
+     * @return array{target_id: int, revision_id: int, publication_version: int}
+     */
+    public function publishCommunityRevision(
+        int $targetId,
+        string $text,
+        int $authorUserId,
+        string $origin = 'human',
+        ?int $licenseId = null,
+    ): array {
+        $trimmed = trim($text);
+        if ($trimmed === '') {
+            throw new InvalidArgumentException('Translation text cannot be empty.');
+        }
+
+        $conn = DB::connection('pgsql_direct');
+        $pub = $conn->table('translation_publications')
+            ->where('target_id', $targetId)
+            ->first(['id', 'current_revision_id', 'publication_version']);
+
+        $resolvedLicenseId = $licenseId ?? (int) ($conn->table('licenses')->orderBy('id')->value('id') ?? 0);
+        $sourceTextHash = hash('sha256', "target:{$targetId}");
+        if ($pub !== null) {
+            $prevRev = $conn->table('translation_revisions')
+                ->where('id', (int) $pub->current_revision_id)
+                ->first(['source_text_hash', 'license_id']);
+            if ($prevRev !== null) {
+                $sourceTextHash = (string) $prevRev->source_text_hash;
+                if ($licenseId === null && $prevRev->license_id !== null) {
+                    $resolvedLicenseId = (int) $prevRev->license_id;
+                }
+            }
+        }
+
+        $revisionId = (int) $conn->table('translation_revisions')->insertGetId([
+            'target_id' => $targetId,
+            'parent_revision_id' => $pub !== null ? (int) $pub->current_revision_id : null,
+            'text' => $trimmed,
+            'content_hash' => hash('sha256', $trimmed),
+            'source_text_hash' => $sourceTextHash,
+            'source_locale' => 'ar',
+            'origin' => $origin,
+            'author_user_id' => $authorUserId,
+            'translator_person_id' => null,
+            'license_id' => $resolvedLicenseId,
+            'citation_id' => null,
+        ]);
+
+        if ($pub === null) {
+            $conn->table('translation_publications')->insert([
+                'target_id' => $targetId,
+                'current_revision_id' => $revisionId,
+                'publication_version' => 1,
+            ]);
+            $pubVersion = 1;
+        } else {
+            $pubVersion = ((int) $pub->publication_version) + 1;
+            $conn->table('translation_publications')
+                ->where('id', (int) $pub->id)
+                ->update([
+                    'current_revision_id' => $revisionId,
+                    'publication_version' => $pubVersion,
+                    'approved_at' => now(),
+                    'updated_at' => now(),
+                ]);
+        }
+
+        return [
+            'target_id' => $targetId,
+            'revision_id' => $revisionId,
+            'publication_version' => $pubVersion,
+        ];
+    }
 }

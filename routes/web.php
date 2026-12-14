@@ -5,8 +5,10 @@ declare(strict_types=1);
 use App\Http\Controllers\Auth\AdminMfaController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Contribution\ContributionController;
 use App\Http\Controllers\DeliverySmokeController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Public\ComparisonController;
 use App\Http\Controllers\Public\DocumentationController;
 use App\Http\Controllers\Public\PublicEntityController;
 use App\Http\Controllers\Public\PublicHadithController;
@@ -94,6 +96,11 @@ Route::withoutMiddleware($sessionlessMiddleware)
                     Route::get('/hadith/{slug}', [PublicHadithController::class, 'show'])->name('public.hadith.show.en');
                     Route::get('/rivayet/{id}', [PublicHadithController::class, 'narration'])->name('public.narration.show');
 
+                    // Multi-lingual comparison (TASK-0606, sessionless, noindex, max 8 sources)
+                    Route::get('/mealler/karsilastir/{surah}/{verse}/{editions}', [ComparisonController::class, 'compareVerse'])
+                        ->whereNumber(['surah', 'verse'])
+                        ->name('public.compare.verse');
+
                     // Person (with stable ID fallback), Work, Topic routes
                     Route::get('/raviler/id/{id}', [PublicEntityController::class, 'personByStableId'])->name('public.person.stable');
                     Route::get('/ravi/{slug}', [PublicEntityController::class, 'person'])->name('public.person.show');
@@ -140,4 +147,14 @@ Route::prefix('{locale}')
         Route::post('/yonetim/mfa/dogrula', [AdminMfaController::class, 'verify'])
             ->middleware('verified.email')
             ->name('auth.admin-mfa.verify');
+
+        // Authenticated contribution & private SSE routes (TASK-0602, TASK-0605)
+        Route::post('/katki/teklif', [ContributionController::class, 'storeProposal'])
+            ->name('contribution.proposal.store');
+        Route::post('/katki/teklif/{proposalId}/oy', [ContributionController::class, 'castVote'])
+            ->whereNumber('proposalId')
+            ->name('contribution.proposal.vote');
+        Route::get('/katki/teklif/{proposalId}/stream', [ContributionController::class, 'streamProgress'])
+            ->whereNumber('proposalId')
+            ->name('contribution.proposal.stream');
     });
