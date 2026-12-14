@@ -20,7 +20,7 @@ final class PersonProjectionBuilder implements ProjectionBuilderInterface
     public function resolveTargetsFromOutbox(OutboxEvent $event): array
     {
         $table = (string) ($event->payload['table'] ?? '');
-        if (! in_array($table, ['persons', 'person_names', 'person_roles', 'person_biographies', 'person_date_assertions', 'person_places', 'person_relationships'], true)) {
+        if (! in_array($table, ['persons', 'person_names', 'person_roles', 'person_biographies', 'person_date_assertions', 'person_places', 'person_relationships', 'narrator_evaluations'], true)) {
             return [];
         }
 
@@ -96,6 +96,20 @@ final class PersonProjectionBuilder implements ProjectionBuilderInterface
             $formattedRoles[] = (string) $r->code;
         }
 
+        $evaluations = DB::connection('pgsql_direct')
+            ->table('narrator_evaluations as ne')
+            ->join('narrator_evaluation_terms as net', 'net.id', '=', 'ne.term_id')
+            ->where('ne.narrator_id', $target->entityId)
+            ->orderBy('ne.id')
+            ->get([
+                'ne.id',
+                'ne.critic_id',
+                'net.code as term_code',
+                'ne.original_statement',
+                'ne.citation_id',
+                'ne.review_state',
+            ]);
+
         return BuiltProjection::publishable([
             'id' => (int) $person->id,
             'public_id' => (string) $person->public_id,
@@ -106,6 +120,15 @@ final class PersonProjectionBuilder implements ProjectionBuilderInterface
             'death_date_summary' => $person->death_date_summary !== null ? (string) $person->death_date_summary : null,
             'names' => $formattedNames,
             'roles' => $formattedRoles,
+            'evaluations' => $evaluations->map(static fn (object $e): array => [
+                'id' => (int) $e->id,
+                'critic_id' => $e->critic_id !== null ? (int) $e->critic_id : null,
+                'term_code' => (string) $e->term_code,
+                'original_statement' => $e->original_statement !== null ? (string) $e->original_statement : null,
+                'citation_id' => $e->citation_id !== null ? (int) $e->citation_id : null,
+                'review_state' => (string) $e->review_state,
+                'provenance_label' => $e->citation_id === null ? 'dataset_import_unverified_citation' : 'cited',
+            ])->all(),
         ], $dependencies);
     }
 }

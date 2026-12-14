@@ -70,6 +70,53 @@ final class HadithProjectionBuilder implements ProjectionBuilderInterface
                     }
                 }
             }
+        } elseif (in_array($table, ['hadith_gradings', 'hadith_classifications'], true)) {
+            $rowIds = [];
+            $rawIds = $event->payload['entity_ids'] ?? [$event->aggregate_id];
+            if (is_array($rawIds)) {
+                foreach ($rawIds as $val) {
+                    if (is_numeric($val)) {
+                        $rowIds[] = (int) $val;
+                    }
+                }
+            }
+
+            if ($rowIds !== []) {
+                $conn = DB::connection('pgsql_direct');
+                $rows = $conn->table($table)
+                    ->whereIn('id', $rowIds)
+                    ->get(['hadith_id', 'narration_id', 'hadith_text_id']);
+
+                $narrationIds = [];
+                $textIds = [];
+                foreach ($rows as $r) {
+                    if ($r->hadith_id !== null) {
+                        $hadithIds[(int) $r->hadith_id] = (int) $r->hadith_id;
+                    }
+                    if ($r->narration_id !== null) {
+                        $narrationIds[] = (int) $r->narration_id;
+                    }
+                    if ($r->hadith_text_id !== null) {
+                        $textIds[] = (int) $r->hadith_text_id;
+                    }
+                }
+
+                if ($narrationIds !== []) {
+                    foreach ($conn->table('hadith_group_members')->whereIn('narration_id', $narrationIds)->pluck('hadith_id') as $hid) {
+                        if (is_numeric($hid)) {
+                            $hadithIds[(int) $hid] = (int) $hid;
+                        }
+                    }
+                }
+
+                if ($textIds !== []) {
+                    foreach ($conn->table('hadiths')->whereIn('preferred_text_id', $textIds)->pluck('id') as $hid) {
+                        if (is_numeric($hid)) {
+                            $hadithIds[(int) $hid] = (int) $hid;
+                        }
+                    }
+                }
+            }
         }
 
         $targets = [];
@@ -117,11 +164,53 @@ final class HadithProjectionBuilder implements ProjectionBuilderInterface
             ->orderBy('id')
             ->get(['id', 'from_hadith_id', 'to_hadith_id', 'relation_type', 'review_state']);
 
+        $memberNarrationIds = $members->pluck('id')->map(static fn (mixed $v): int => (int) $v)->all();
+
+        $gradingsQuery = $conn->table('hadith_gradings as hg')
+            ->join('grade_terms as gt', 'gt.id', '=', 'hg.grade_term_id')
+            ->where(static function ($q) use ($target, $memberNarrationIds, $hadith): void {
+                $q->where('hg.hadith_id', $target->entityId);
+                if ($memberNarrationIds !== []) {
+                    $q->orWhereIn('hg.narration_id', $memberNarrationIds);
+                }
+                if ($hadith->preferred_text_id !== null) {
+                    $q->orWhere('hg.hadith_text_id', (int) $hadith->preferred_text_id);
+                }
+            })
+            ->orderBy('hg.id')
+            ->get([
+                'hg.id',
+                'hg.hadith_id',
+                'hg.narration_id',
+                'hg.hadith_text_id',
+                'hg.scholar_id',
+                'hg.original_statement',
+                'hg.citation_id',
+                'hg.review_state',
+                'gt.code as grade_code',
+                'gt.display_family',
+            ]);
+
+        $classificationsQuery = $conn->table('hadith_classifications as hc')
+            ->join('classification_terms as ct', 'ct.id', '=', 'hc.term_id')
+            ->where(static function ($q) use ($target, $memberNarrationIds, $hadith): void {
+                $q->where('hc.hadith_id', $target->entityId);
+                if ($memberNarrationIds !== []) {
+                    $q->orWhereIn('hc.narration_id', $memberNarrationIds);
+                }
+                if ($hadith->preferred_text_id !== null) {
+                    $q->orWhere('hc.hadith_text_id', (int) $hadith->preferred_text_id);
+                }
+            })
+            ->orderBy('hc.id')
+            ->get(['hc.id', 'ct.axis', 'ct.code', 'hc.review_state']);
+
         $payload = [
             'id' => (int) $hadith->id,
             'public_id' => (string) $hadith->public_id,
             'global_number' => (string) $hadith->global_number,
             'completeness' => (string) $hadith->completeness,
+            'grading_status' => $gradingsQuery->isEmpty() ? 'unknown' : 'known',
             'preferred_text' => $preferredText,
             'narrations' => $members->map(static fn (object $m): array => [
                 'id' => (int) $m->id,
@@ -129,6 +218,23 @@ final class HadithProjectionBuilder implements ProjectionBuilderInterface
                 'source_entry_key' => (string) $m->source_entry_key,
                 'relation_type' => (string) $m->relation_type,
                 'review_state' => (string) $m->review_state,
+            ])->all(),
+            'gradings' => $gradingsQuery->map(static fn (object $g): array => [
+                'id' => (int) $g->id,
+                'scope' => $g->hadith_id !== null ? 'hadith' : ($g->narration_id !== null ? 'narration' : 'text'),
+                'scholar_id' => $g->scholar_id !== null ? (int) $g->scholar_id : null,
+                'grade_code' => (string) $g->grade_code,
+                'display_family' => (string) $g->display_family,
+                'original_statement' => $g->original_statement !== null ? (string) $g->original_statement : null,
+                'citation_id' => $g->citation_id !== null ? (int) $g->citation_id : null,
+                'review_state' => (string) $g->review_state,
+                'provenance_label' => $g->citation_id === null ? 'dataset_import_unverified_citation' : 'cited',
+            ])->all(),
+            'classifications' => $classificationsQuery->map(static fn (object $c): array => [
+                'id' => (int) $c->id,
+                'axis' => (string) $c->axis,
+                'code' => (string) $c->code,
+                'review_state' => (string) $c->review_state,
             ])->all(),
             'relations' => $relations->map(static fn (object $r): array => [
                 'id' => (int) $r->id,

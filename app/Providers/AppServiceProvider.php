@@ -12,8 +12,10 @@ use App\Services\ContributorService;
 use App\Services\Import\ImportPipeline;
 use App\Services\Import\Mappers\AlemMapper;
 use App\Services\Import\Mappers\BookMapper;
+use App\Services\Import\Mappers\GradingMapper;
 use App\Services\Import\Mappers\HadithNarrationMapper;
 use App\Services\Import\Mappers\MeaningGroupMapper;
+use App\Services\Import\Mappers\NarratorEvaluationMapper;
 use App\Services\Import\Mappers\RawiMapper;
 use App\Services\ReadModel\Builders\DictionaryProjectionBuilder;
 use App\Services\ReadModel\Builders\EditionCatalogProjectionBuilder;
@@ -60,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
             $pipeline->registerMapper(new AlemMapper);
             $pipeline->registerMapper(new HadithNarrationMapper);
             $pipeline->registerMapper(new MeaningGroupMapper);
+            $pipeline->registerMapper(new GradingMapper);
+            $pipeline->registerMapper(new NarratorEvaluationMapper);
         });
     }
 

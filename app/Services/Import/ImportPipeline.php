@@ -28,6 +28,7 @@ class ImportPipeline
         'hadiths',
         'isnad',
         'meaning_groups',
+        'gradings',
         'topics',
         'evaluations',
         'hadith_ayas',
