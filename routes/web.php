@@ -12,9 +12,12 @@ use App\Http\Controllers\Public\ComparisonController;
 use App\Http\Controllers\Public\DocumentationController;
 use App\Http\Controllers\Public\PublicEntityController;
 use App\Http\Controllers\Public\PublicHadithController;
+use App\Http\Controllers\Public\PublicPrayerController;
 use App\Http\Controllers\Public\PublicQuranController;
+use App\Http\Controllers\Public\PublicReaderController;
 use App\Http\Controllers\Public\PublicSearchController;
 use App\Http\Controllers\Public\SitemapController;
+use App\Http\Controllers\User\UserPrivateController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -101,6 +104,18 @@ Route::withoutMiddleware($sessionlessMiddleware)
                         ->whereNumber(['surah', 'verse'])
                         ->name('public.compare.verse');
 
+                    // Shared mixed-source reader (TASK-0703, sessionless, noindex)
+                    Route::get('/okuyucu/ayet/{surah}/{verse}/{refs}', [PublicReaderController::class, 'verseSelection'])
+                        ->whereNumber(['surah', 'verse'])
+                        ->name('public.reader.verse');
+                    Route::get('/reader/verse/{surah}/{verse}/{refs}', [PublicReaderController::class, 'verseSelection'])
+                        ->whereNumber(['surah', 'verse'])
+                        ->name('public.reader.verse.en');
+
+                    // Prayer times (TASK-0705, sessionless, 0 SQL warm)
+                    Route::get('/namaz-vakitleri/{country}/{city}/{method}/{yearMonth}', [PublicPrayerController::class, 'monthly'])
+                        ->name('public.prayer.monthly');
+
                     // Person (with stable ID fallback), Work, Topic routes
                     Route::get('/raviler/id/{id}', [PublicEntityController::class, 'personByStableId'])->name('public.person.stable');
                     Route::get('/ravi/{slug}', [PublicEntityController::class, 'person'])->name('public.person.show');
@@ -157,4 +172,13 @@ Route::prefix('{locale}')
         Route::get('/katki/teklif/{proposalId}/stream', [ContributionController::class, 'streamProgress'])
             ->whereNumber('proposalId')
             ->name('contribution.proposal.stream');
+
+        // Private user reading preferences & bookmarks (TASK-0703, TASK-0706 — private, no-store)
+        Route::get('/hesap/okuma-tercihleri', [UserPrivateController::class, 'getPreferences'])->name('user.preferences.show');
+        Route::put('/hesap/okuma-tercihleri', [UserPrivateController::class, 'savePreferences'])->name('user.preferences.save');
+        Route::get('/hesap/yer-imleri', [UserPrivateController::class, 'listBookmarks'])->name('user.bookmarks.index');
+        Route::post('/hesap/yer-imleri', [UserPrivateController::class, 'storeBookmark'])->name('user.bookmarks.store');
+        Route::delete('/hesap/yer-imleri/{bookmarkId}', [UserPrivateController::class, 'destroyBookmark'])
+            ->whereNumber('bookmarkId')
+            ->name('user.bookmarks.destroy');
     });
