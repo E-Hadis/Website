@@ -22,7 +22,7 @@ final class HadithProjectionBuilder implements ProjectionBuilderInterface
         $table = (string) ($event->payload['table'] ?? '');
         $hadithIds = [];
 
-        if (in_array($table, ['hadiths', 'hadith_group_members'], true)) {
+        if (in_array($table, ['hadiths', 'hadith_group_members', 'hadith_topics'], true)) {
             $rawIds = $event->payload['entity_ids'] ?? [$event->aggregate_id];
             if (is_array($rawIds)) {
                 foreach ($rawIds as $val) {
@@ -205,6 +205,12 @@ final class HadithProjectionBuilder implements ProjectionBuilderInterface
             ->orderBy('hc.id')
             ->get(['hc.id', 'ct.axis', 'ct.code', 'hc.review_state']);
 
+        $topicsQuery = $conn->table('hadith_topics as ht')
+            ->join('topics as t', 't.id', '=', 'ht.topic_id')
+            ->where('ht.hadith_id', $target->entityId)
+            ->orderBy('t.id')
+            ->get(['t.id', 't.code', 'ht.review_state']);
+
         $payload = [
             'id' => (int) $hadith->id,
             'public_id' => (string) $hadith->public_id,
@@ -235,6 +241,11 @@ final class HadithProjectionBuilder implements ProjectionBuilderInterface
                 'axis' => (string) $c->axis,
                 'code' => (string) $c->code,
                 'review_state' => (string) $c->review_state,
+            ])->all(),
+            'topics' => $topicsQuery->map(static fn (object $t): array => [
+                'id' => (int) $t->id,
+                'code' => (string) $t->code,
+                'review_state' => (string) $t->review_state,
             ])->all(),
             'relations' => $relations->map(static fn (object $r): array => [
                 'id' => (int) $r->id,

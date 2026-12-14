@@ -17,12 +17,14 @@ use App\Services\Import\Mappers\HadithNarrationMapper;
 use App\Services\Import\Mappers\MeaningGroupMapper;
 use App\Services\Import\Mappers\NarratorEvaluationMapper;
 use App\Services\Import\Mappers\RawiMapper;
+use App\Services\Import\Mappers\TopicMapper;
 use App\Services\ReadModel\Builders\DictionaryProjectionBuilder;
 use App\Services\ReadModel\Builders\EditionCatalogProjectionBuilder;
 use App\Services\ReadModel\Builders\EntityUrlsProjectionBuilder;
 use App\Services\ReadModel\Builders\HadithProjectionBuilder;
 use App\Services\ReadModel\Builders\PersonProjectionBuilder;
 use App\Services\ReadModel\Builders\SlugResolverProjectionBuilder;
+use App\Services\ReadModel\Builders\TopicProjectionBuilder;
 use App\Services\ReadModel\Builders\WorkProjectionBuilder;
 use App\Services\ReadModel\DatabaseSnapshotRecovery;
 use App\Services\ReadModel\ProjectionRegistry;
@@ -50,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
                 new PersonProjectionBuilder,
                 new WorkProjectionBuilder($contributors),
                 new HadithProjectionBuilder,
+                new TopicProjectionBuilder,
                 new EditionCatalogProjectionBuilder($contributors),
                 new SlugResolverProjectionBuilder($statusResolver),
                 new EntityUrlsProjectionBuilder($statusResolver, $app->make(RouteDictionary::class)),
@@ -64,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
             $pipeline->registerMapper(new MeaningGroupMapper);
             $pipeline->registerMapper(new GradingMapper);
             $pipeline->registerMapper(new NarratorEvaluationMapper);
+            $pipeline->registerMapper(new TopicMapper);
         });
     }
 
