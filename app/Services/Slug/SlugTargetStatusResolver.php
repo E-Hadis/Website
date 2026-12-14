@@ -76,7 +76,7 @@ final class SlugTargetStatusResolver
                 return ['status' => 'withdrawn', 'public_id' => ''];
             }
 
-            $rawState = (string) ($row->publication_state ?? $row->status ?? 'published');
+            $rawState = (string) ($row->publication_state ?? $row->state ?? $row->status ?? 'published');
             $status = match ($rawState) {
                 'published', 'verified', 'active' => 'published',
                 'withdrawn', 'tombstone', 'deleted' => 'withdrawn',

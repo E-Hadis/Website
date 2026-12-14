@@ -37,6 +37,10 @@ class HadithKgAyasMapper implements ImportStepMapper
 
     public function fetchChunk(SQLite3 $db, ?string $afterSourceKey, int $limit): array
     {
+        if (! $db->querySingle("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hadith_ayas'")) {
+            return [];
+        }
+
         $afterHadithId = 0;
         $afterSeq = -1;
         if ($afterSourceKey !== null && str_contains($afterSourceKey, ':')) {

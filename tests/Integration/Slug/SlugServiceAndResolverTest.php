@@ -257,6 +257,13 @@ final class SlugServiceAndResolverTest extends IntegrationTestCase
             }
         }
 
+        // Ensure real surah row exists for localized_slugs.surah_id FK (TASK-0311).
+        DB::connection('pgsql_direct')->table('quran_surahs')->insert([
+            'public_id' => (string) Str::uuid(),
+            'number' => 1,
+            'canonical_verse_count' => 7,
+        ]);
+
         // Rename surah 1 three times and verify oldest alias redirects in ONE hop preserving verse segment /2!
         $slugService->assignCurrent('tr', 'surah', 1, 'fatiha-v1');
         $slugService->assignCurrent('tr', 'surah', 1, 'fatiha-v2');

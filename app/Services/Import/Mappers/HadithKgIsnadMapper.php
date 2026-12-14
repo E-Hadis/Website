@@ -32,6 +32,10 @@ class HadithKgIsnadMapper implements ImportStepMapper
 
     public function fetchChunk(SQLite3 $db, ?string $afterSourceKey, int $limit): array
     {
+        if (! $db->querySingle("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sanads'")) {
+            return [];
+        }
+
         $afterId = $afterSourceKey !== null ? (int) $afterSourceKey : 0;
         $stmt = $db->prepare(
             'SELECT id, hadith_id, matn_no, matn, hukum, group_id, takhrij, max_rank, length

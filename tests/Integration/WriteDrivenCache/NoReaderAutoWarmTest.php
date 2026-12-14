@@ -99,6 +99,16 @@ final class NoReaderAutoWarmTest extends IntegrationTestCase
             $pdo = DB::connection('pgsql_direct')->getPdo();
             $pdo->exec('CREATE TEMP TABLE slug_copy_stage (surah_id BIGINT, slug TEXT, normalized_slug TEXT) ON COMMIT DROP');
 
+            $surahRows = [];
+            for ($s = 1; $s <= 50; $s++) {
+                $surahRows[] = [
+                    'public_id' => (string) Str::uuid(),
+                    'number' => $s,
+                    'canonical_verse_count' => 7,
+                ];
+            }
+            DB::connection('pgsql_direct')->table('quran_surahs')->insert($surahRows);
+
             $copyRows = [];
             for ($s = 1; $s <= 50; $s++) {
                 $slug = 'sure-batch-'.$s;
