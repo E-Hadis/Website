@@ -30,6 +30,7 @@ use App\Services\ReadModel\Builders\QuranAudioManifestProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranMetadataProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranSurahProjectionBuilder;
 use App\Services\ReadModel\Builders\ScriptureRelationProjectionBuilder;
+use App\Services\ReadModel\Builders\SharedTopicCandidateBuilder;
 use App\Services\ReadModel\Builders\SlugResolverProjectionBuilder;
 use App\Services\ReadModel\Builders\TopicProjectionBuilder;
 use App\Services\ReadModel\Builders\WorkProjectionBuilder;
@@ -64,6 +65,7 @@ class AppServiceProvider extends ServiceProvider
                 new QuranMetadataProjectionBuilder,
                 new QuranAudioManifestProjectionBuilder,
                 new ScriptureRelationProjectionBuilder,
+                new SharedTopicCandidateBuilder,
                 new TopicProjectionBuilder,
                 new EditionCatalogProjectionBuilder($contributors),
                 new SlugResolverProjectionBuilder($statusResolver),
