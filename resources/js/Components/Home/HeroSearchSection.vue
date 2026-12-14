@@ -145,16 +145,34 @@ onBeforeUnmount(() => {
 
 <template>
     <section class="relative overflow-visible bg-light-surface pt-gutter-md pb-section">
-        <!-- Subtle Ornamental Arch Frame -->
-        <div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-64 opacity-25 z-0" aria-hidden="true">
-            <svg viewBox="0 0 800 260" fill="none" class="w-full h-full text-accent">
-                <path d="M40 250 C40 110, 220 20, 400 20 C580 20, 760 110, 760 250" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 6" />
-                <path d="M80 250 C80 130, 240 48, 400 48 C560 48, 720 130, 720 250" stroke="currentColor" stroke-width="1" />
-                <circle cx="400" cy="34" r="6" fill="currentColor" fill-opacity="0.35" />
-            </svg>
+        <!-- Flanking Atmospheric Engravings -->
+        <div class="pointer-events-none hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-7xl">
+            <div class="absolute left-0 top-0 w-72 h-full opacity-90 [mask-image:linear-gradient(to_right,black_65%,transparent_100%)]">
+                <img
+                    src="/images/theme/hero_left_cypress.png"
+                    alt="Selvi ağaçları ve taş duvar gravürü"
+                    class="w-full h-full object-contain object-left-top [mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)]"
+                >
+            </div>
+            <div class="absolute right-0 top-0 w-80 h-full opacity-90 [mask-image:linear-gradient(to_left,black_65%,transparent_100%)]">
+                <img
+                    src="/images/theme/hero_right_mosque.png"
+                    alt="Osmanlı camii silüeti gravürü"
+                    class="w-full h-full object-contain object-right-top [mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)]"
+                >
+            </div>
         </div>
 
-        <div class="relative z-10 max-w-4xl mx-auto px-page-margin pt-16 flex flex-col items-center text-center">
+        <!-- Enlarged Ottoman Tezhip Arch Background -->
+        <div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl z-0">
+            <img
+                src="/images/theme/hero_ottoman_arch.png"
+                alt="Klasik Osmanlı tezhip kemer süslemesi"
+                class="w-full h-72 object-contain object-top mx-auto opacity-35 [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]"
+            >
+        </div>
+
+        <div class="relative z-10 max-w-4xl mx-auto px-page-margin pt-20 flex flex-col items-center text-center">
             <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
                 İlim Kütüphanesi
             </h1>

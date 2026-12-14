@@ -79,14 +79,15 @@ function cycleIssue(dir) {
                 </button>
             </div>
 
-            <!-- Editorial Artwork Placeholder (Ready for local asset) -->
+            <!-- Artwork -->
             <div class="md:col-span-7">
-                <div class="rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container h-72 md:h-80 flex flex-col items-center justify-center p-gutter-xl text-center">
-                    <span class="material-symbols-outlined text-display-lg text-accent mb-gutter-sm" aria-hidden="true">auto_stories</span>
-                    <p class="font-headline italic text-title-lg text-light-on-surface-variant max-w-md">
-                        “Kim ilim elde etmek için bir yola girerse, Allah ona cennete giden yolu kolaylaştırır.”
-                    </p>
-                    <span class="font-mono text-body-sm text-light-tertiary mt-gutter-sm">Sahîh-i Müslim • Zikir 38</span>
+                <div class="rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container">
+                    <img
+                        src="/images/theme/featured_scholars.jpg"
+                        alt="Avluda rahle başında ilim okuyan âlim ve talebeler"
+                        class="w-full h-72 md:h-80 object-cover"
+                        loading="lazy"
+                    >
                 </div>
             </div>
 

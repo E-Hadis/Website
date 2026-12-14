@@ -11,10 +11,10 @@ defineProps({
 const activeDot = ref(0);
 
 const collections = [
-    { key: 'quran', title: "Kur'ân-ı Kerîm", icon: 'menu_book', href: 'kuran/fatiha' },
-    { key: 'hadith', title: 'Hadis Külliyatı', icon: 'library_books', href: 'ara/tur/hadith' },
-    { key: 'sciences', title: 'İslâm İlimleri', icon: 'school', href: 'dokumantasyon' },
-    { key: 'classics', title: 'Klasik Eserler', icon: 'history_edu', href: 'ara/tur/work' },
+    { key: 'quran', title: "Kur'ân-ı Kerîm", image: '/images/theme/col_quran.png', alt: "Rahle üzerinde Kur'ân-ı Kerîm", href: 'kuran/fatiha' },
+    { key: 'hadith', title: 'Hadis Külliyatı', image: '/images/theme/col_hadith.png', alt: 'Ciltli Hadis Külliyatı kitapları', href: 'ara/tur/hadith' },
+    { key: 'sciences', title: 'İslâm İlimleri', image: '/images/theme/col_sciences.png', alt: 'Pirinç usturlab', href: 'dokumantasyon' },
+    { key: 'classics', title: 'Klasik Eserler', image: '/images/theme/col_classics.png', alt: 'Mühürlü klasik el yazması tomarları', href: 'ara/tur/work' },
 ];
 </script>
 
@@ -24,10 +24,12 @@ const collections = [
             <!-- Left: Nasıl Kullanılır? -->
             <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center">
                 <div class="sm:col-span-5 flex justify-center">
-                    <div class="w-40 h-52 rounded-md border border-light-outline-variant bg-light-surface-container-low flex flex-col items-center justify-center gap-gutter-sm text-light-primary">
-                        <span class="material-symbols-outlined text-display-lg text-accent" aria-hidden="true">manage_search</span>
-                        <span class="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant">Rehber</span>
-                    </div>
+                    <img
+                        src="/images/theme/manuscript_tulip_cards.png"
+                        alt="Lale tezhipli el yazması sayfalar"
+                        class="w-40 h-52 object-contain"
+                        loading="lazy"
+                    >
                 </div>
                 <div class="sm:col-span-7 flex flex-col items-start gap-gutter-sm">
                     <span class="font-label text-label-sm text-light-primary uppercase tracking-widest">NASIL KULLANILIR?</span>
@@ -61,11 +63,14 @@ const collections = [
                         v-for="col in collections"
                         :key="col.key"
                         :href="`/${locale}/${col.href}`"
-                        class="h-full rounded-md bg-light-surface-container border border-light-outline-variant p-gutter-md flex flex-col items-center justify-between text-center gap-gutter-sm hover:bg-light-surface-container-high transition-colors duration-state-change"
+                        class="h-full rounded-md bg-light-surface-container border border-light-outline-variant p-gutter-sm flex flex-col items-center justify-between text-center gap-gutter-sm hover:bg-light-surface-container-high transition-colors duration-state-change"
                     >
-                        <span class="material-symbols-outlined text-headline-lg text-light-tertiary my-gutter-sm" aria-hidden="true">
-                            {{ col.icon }}
-                        </span>
+                        <img
+                            :src="col.image"
+                            :alt="col.alt"
+                            class="w-full h-24 object-contain"
+                            loading="lazy"
+                        >
                         <span class="font-title text-title-lg text-light-on-surface leading-tight">
                             {{ col.title }}
                         </span>
@@ -87,4 +92,18 @@ const collections = [
             </div>
         </div>
     </section>
+
+    <!-- Historic Istanbul Skyline Panorama -->
+    <div class="w-full pt-gutter-md overflow-hidden">
+        <div class="w-full max-w-7xl mx-auto px-page-margin">
+            <div class="w-full [mask-image:linear-gradient(to_right,transparent_0%,black_4%,black_96%,transparent_100%)]">
+                <img
+                    src="/images/theme/bosphorus_panorama_hd.png"
+                    alt="Tarihi İstanbul silüeti ve Haliç gravürü"
+                    class="w-full h-52 object-cover object-bottom opacity-65 [mask-image:linear-gradient(to_bottom,transparent_0%,black_40%,black_100%)]"
+                    loading="lazy"
+                >
+            </div>
+        </div>
+    </div>
 </template>
