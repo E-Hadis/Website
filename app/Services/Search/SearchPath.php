@@ -46,27 +46,28 @@ final class SearchPath
     ];
 
     /**
-     * Load localized search root & segments via Laravel's native Translator (lang/{locale}/search.php, OPcache-backed, 0 SQL).
+     * Load localized search root & segments via Laravel's native JSON Translator (lang/{locale}.json, 0 SQL).
      *
      * @return array{root: string, local_to_canonical: array<string, string>, canonical_to_local: array<string, string>}
      */
     private function loadLocaleDictionary(string $locale): array
     {
         $code = preg_replace('/[^a-z0-9_-]/', '', strtolower($locale)) ?: 'en';
-        $data = Lang::get('search', [], $code);
+        $rootVal = Lang::get('search.root', [], $code);
+        $root = is_string($rootVal) && $rootVal !== 'search.root' ? $rootVal : 'search';
 
-        if (! is_array($data) || ! is_array($data['segments'] ?? null)) {
-            $data = Lang::get('search', [], 'en');
+        $canonicalToLocal = [];
+        foreach (self::CANONICAL_KEYS as $cKey) {
+            $tKey = 'search.segment.'.$cKey;
+            $val = Lang::get($tKey, [], $code);
+            $local = is_string($val) && $val !== $tKey ? $val : $cKey;
+            $canonicalToLocal[$cKey] = $local;
         }
-
-        /** @var array<string, string> $segments */
-        $segments = is_array($data) && is_array($data['segments'] ?? null) ? $data['segments'] : [];
-        $root = is_array($data) && is_string($data['root'] ?? null) && $data['root'] !== '' ? $data['root'] : 'search';
 
         return [
             'root' => $root,
-            'local_to_canonical' => $segments,
-            'canonical_to_local' => array_flip($segments),
+            'local_to_canonical' => array_flip($canonicalToLocal),
+            'canonical_to_local' => $canonicalToLocal,
         ];
     }
 
