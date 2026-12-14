@@ -11,10 +11,10 @@ defineProps({
 const activeDot = ref(0);
 
 const collections = [
-    { key: 'quran', title: "Kur'ân-ı Kerîm", image: '/images/theme/col_quran.png', alt: "Rahle üzerinde Kur'ân-ı Kerîm", href: 'kuran/fatiha' },
-    { key: 'hadith', title: 'Hadis Külliyatı', image: '/images/theme/col_hadith.png', alt: 'Ciltli Hadis Külliyatı kitapları', href: 'ara/tur/hadith' },
-    { key: 'sciences', title: 'İslâm İlimleri', image: '/images/theme/col_sciences.png', alt: 'Pirinç usturlab', href: 'dokumantasyon' },
-    { key: 'classics', title: 'Klasik Eserler', image: '/images/theme/col_classics.png', alt: 'Mühürlü klasik el yazması tomarları', href: 'ara/tur/work' },
+    { key: 'quran', title: "Kur'ân-ı Kerîm", image: 'https://lh3.googleusercontent.com/aida/ALJJyrBCkhYWYDCjH7xx1JvtiU0uq99MH8ib1SwvjFk4oJ8eibls6xY4i1cl-HKCpYJylh5LSINtZjGedubiOVwBnk3Pbx_7uJTmNS6kIYYSG3Pv88a5hhjj2ImVpCkPt6sN9Ol5WwFQFJ4XSYgtY1TiBdfNJLfCFI7g9pC-hVDCgOZVRwfWr9M_ZKfnxRI4yw2XrrfyUStbOBs9wNh6f65nf4Rv5rvFYPwrfy0LwwuKmbMmko8', alt: "Rahle üzerinde Kur'ân-ı Kerîm", href: 'kuran/fatiha' },
+    { key: 'hadith', title: 'Hadis Külliyatı', image: 'https://lh3.googleusercontent.com/aida/ALJJyrA8IwWjUD14Ac0viw5UMEj3xYgMbtIFT3Jir8VoxenQtjLPt6TjHY2b0ORktYPXguk1LS4APvLW8fwDDytR0G85p-RGkl5drRg6dCNwoaKUSN2qne5_KRKUyZGwRp0jIRE9_UAiCjSwFNwHNTOxD8BH1iNgTp8rcMaoAUOGmiRRb13MA1eq7fi4ct0xOJxD9ez5Nt3jLEb60iamV5IPFu2H17kha20ncTwb-wOIdyvaJcR6', alt: 'Ciltli Hadis Külliyatı kitapları', href: 'ara/tur/hadith' },
+    { key: 'sciences', title: 'İslâm İlimleri', image: 'https://lh3.googleusercontent.com/aida/ALJJyrD5CcDZ62m2460vjHaAzqQh5N8Yq2v77cUhJmUgCKdyqKjFBqWVpXnVjy1MsS_AjuVfOLoMwsZudwC6PRLaLRrj1Qxb9UmbDsEln24XkTAvyKKqe3ZMYy4Z_p-26zEhM4IOwtPmNseIfyeQZySNwCC_0x6V0uJrShUFQ8uCSAAT-03fazxvhOJEqSDfHZxh1tpVZoFFSaeucnvwqWGNbXzUNV--7zUxDdFGsq6iSOqBRSlXsps', alt: 'Pirinç usturlab', href: 'dokumantasyon' },
+    { key: 'classics', title: 'Klasik Eserler', image: 'https://lh3.googleusercontent.com/aida/ALJJyrBeugHHJ5c1ZWOzQ2-7ObxwzKVl0oT0Zp_f0KqRZSmgqTyFTUdct-hFAcKV6fMNdIX3cn3rqE_XXw1ov-kZx_KJmHN4tL75v7Fx5-1AoJyEVtkpPknNveDv-Xq6KEdoe5I9aY_2XblsvOO7Z36Tx509hYisi6hfK50aj9NEecueiQvy99sboZSFXlVbTyVe8xO16lCzeQobKNVS2DDVy5Sx7MNgR9F0s438IvldLtg0XRe7Cg', alt: 'Mühürlü klasik el yazması tomarları', href: 'ara/tur/work' },
 ];
 </script>
 
@@ -25,7 +25,7 @@ const collections = [
             <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center">
                 <div class="sm:col-span-5 flex justify-center">
                     <img
-                        src="/images/theme/manuscript_tulip_cards.png"
+                        src="https://lh3.googleusercontent.com/aida/ALJJyrDvIYgZMYikgrXb1hm4Z7lqgx0oc-W4oweDg5OTw0fRWmbP_GATsL7FA_hfDjk7x3mCCQmHNsxmb7DPdDeqbwSW5lDBcjKxgh5_RiQrKMoAxJMbspjcvRa9xAHW7eNNi54xG_tgOuyJ0YZFX8x3mPXVh6MistzYAEZP5iZKF_qpeAZxflR-xdzwjpgW3CubVibcQsYW8WshaNURCmaDUGG7WWR-Snr1npSSheV0lK4CbXHTHvHcw33oGOL336wS"
                         alt="Lale tezhipli el yazması sayfalar"
                         class="w-40 h-52 object-contain"
                         loading="lazy"
@@ -98,7 +98,7 @@ const collections = [
         <div class="w-full max-w-7xl mx-auto px-page-margin">
             <div class="w-full [mask-image:linear-gradient(to_right,transparent_0%,black_4%,black_96%,transparent_100%)]">
                 <img
-                    src="/images/theme/bosphorus_panorama_hd.png"
+                    src="https://lh3.googleusercontent.com/aida/ALJJyrCJ4u-2TBDdwMlqGHSSWj5KxGMvbXWRk4rRAkkiyjjci3Xu6S6KKyeAUx3_shL78ByzUiEh4BLv3dWMnomUsfcgoZtZ8Hki-TTs4Y-GuVQ4KFqQHLRg7_wFHDPiK3z91W-E_cYTu0WnCpcJ6Wv_5sEqh-tc_LwOr6xt0dyS2f01LOy604CoWQVYTed4dU9SlK4IpKHc2VNXEArx5Fo7jRqrcgl13G6LFIACcFqnp6Oi8IbxzO_U0ddSQFMv3jk3"
                     alt="Tarihi İstanbul silüeti ve Haliç gravürü"
                     class="w-full h-52 object-cover object-bottom opacity-65 [mask-image:linear-gradient(to_bottom,transparent_0%,black_40%,black_100%)]"
                     loading="lazy"
