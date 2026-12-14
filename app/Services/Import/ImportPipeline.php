@@ -178,6 +178,8 @@ class ImportPipeline
                         &$counters,
                         &$processedInStep
                     ): void {
+                        DB::connection('pgsql_direct')->statement('SET LOCAL synchronous_commit = off');
+
                         $rawMap = $this->copier->upsertRawRecordsFromStaging(
                             sourceVersionId: $sourceVersion->id,
                             runId: $run->id,

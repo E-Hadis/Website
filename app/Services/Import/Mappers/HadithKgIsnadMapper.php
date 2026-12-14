@@ -118,6 +118,13 @@ class HadithKgIsnadMapper implements ImportStepMapper
         $hadithExtIds = [];
         $rawiExtIds = [];
 
+        /** @var list<array<string, mixed>> $pendingMappings */
+        $pendingMappings = [];
+        /** @var list<array<string, mixed>> $pendingEdges */
+        $pendingEdges = [];
+        /** @var list<array<string, mixed>> $pendingGradings */
+        $pendingGradings = [];
+
         foreach ($rows as $row) {
             $payload = $row['payload'];
             if (is_string($payload['hadith_id'] ?? null) && $payload['hadith_id'] !== '') {
@@ -162,6 +169,13 @@ class HadithKgIsnadMapper implements ImportStepMapper
                 $rawiPersonMap[(string) $m->external_id] = (int) $m->target_id;
             }
         }
+
+        /** @var list<array<string, mixed>> $pendingMappings */
+        $pendingMappings = [];
+        /** @var list<array<string, mixed>> $pendingEdges */
+        $pendingEdges = [];
+        /** @var list<array<string, mixed>> $pendingGradings */
+        $pendingGradings = [];
 
         foreach ($rows as $row) {
             $extId = $row['source_key'];
@@ -238,14 +252,18 @@ class HadithKgIsnadMapper implements ImportStepMapper
                 'raw_record_id' => $rawRecordId,
             ]);
 
-            $conn->table('import_mappings')->insert([
+            $pendingMappings[] = [
                 'source_id' => $context->sourceId,
                 'source_table' => 'sanads',
                 'external_id' => $extId,
                 'target_type' => 'isnad_chain',
                 'target_id' => $chainId,
                 'raw_record_id' => $rawRecordId,
-            ]);
+            ];
+            if (count($pendingMappings) >= 500) {
+                $conn->table('import_mappings')->insert($pendingMappings);
+                $pendingMappings = [];
+            }
 
             // Insert nodes preserving pos=0 (author) up to max_pos (companion).
             $maxPos = $rawNodes !== [] ? max(array_column($rawNodes, 'pos')) : 0;
@@ -298,14 +316,18 @@ class HadithKgIsnadMapper implements ImportStepMapper
                         if ($fromNodeId === $toNodeId) {
                             continue;
                         }
-                        $conn->table('isnad_edges')->insert([
+                        $pendingEdges[] = [
                             'chain_id' => $chainId,
                             'from_node_id' => $fromNodeId,
                             'to_node_id' => $toNodeId,
                             'transmission_term_id' => null,
                             'original_phrase' => null,
                             'evidence' => 'hadith-kg:sanad_rawis',
-                        ]);
+                        ];
+                        if (count($pendingEdges) >= 1000) {
+                            $conn->table('isnad_edges')->insert($pendingEdges);
+                            $pendingEdges = [];
+                        }
                     }
                 }
             }
@@ -317,7 +339,7 @@ class HadithKgIsnadMapper implements ImportStepMapper
                 $gradeCode = GradingMapper::normalizeGradeCode($matnGrade);
                 $gradeTermId = $gradeTermIds[$gradeCode] ?? $gradeTermIds['other'];
 
-                $conn->table('hadith_gradings')->insert([
+                $pendingGradings[] = [
                     'hadith_id' => null,
                     'narration_id' => null,
                     'hadith_text_id' => null,
@@ -329,10 +351,24 @@ class HadithKgIsnadMapper implements ImportStepMapper
                     'citation_id' => null,
                     'raw_record_id' => $rawRecordId,
                     'review_state' => 'imported_unverified_citation',
-                ]);
+                ];
+                if (count($pendingGradings) >= 500) {
+                    $conn->table('hadith_gradings')->insert($pendingGradings);
+                    $pendingGradings = [];
+                }
             }
 
             $result->inserted++;
+        }
+
+        if ($pendingMappings !== []) {
+            $conn->table('import_mappings')->insert($pendingMappings);
+        }
+        if ($pendingEdges !== []) {
+            $conn->table('isnad_edges')->insert($pendingEdges);
+        }
+        if ($pendingGradings !== []) {
+            $conn->table('hadith_gradings')->insert($pendingGradings);
         }
 
         return $result;
