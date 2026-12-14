@@ -8,7 +8,7 @@ use App\Services\Search\HighlightSanitizer;
 use App\Services\Search\SearchPath;
 use App\Services\Search\SearchQuery;
 use InvalidArgumentException;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 final class SearchPathTest extends TestCase
 {

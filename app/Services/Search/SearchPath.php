@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Search;
 
+use Illuminate\Support\Facades\Lang;
 use InvalidArgumentException;
 
 final class SearchPath
@@ -45,57 +46,28 @@ final class SearchPath
     ];
 
     /**
-     * In-memory static cache of lang/search/{locale}.json (loaded once per worker, 0 SQL).
+     * Load localized search root & segments via Laravel's native Translator (lang/{locale}/search.php, OPcache-backed, 0 SQL).
      *
-     * @var array<string, array{root: string, local_to_canonical: array<string, string>, canonical_to_local: array<string, string>}>
-     */
-    private static array $localeCache = [];
-
-    private string $langDir;
-
-    public function __construct(?string $langDir = null)
-    {
-        $this->langDir = $langDir ?? dirname(__DIR__, 3).'/lang/search';
-    }
-
-    /**
      * @return array{root: string, local_to_canonical: array<string, string>, canonical_to_local: array<string, string>}
      */
     private function loadLocaleDictionary(string $locale): array
     {
         $code = preg_replace('/[^a-z0-9_-]/', '', strtolower($locale)) ?: 'en';
-        if (isset(self::$localeCache[$code])) {
-            return self::$localeCache[$code];
+        $data = Lang::get('search', [], $code);
+
+        if (! is_array($data) || ! is_array($data['segments'] ?? null)) {
+            $data = Lang::get('search', [], 'en');
         }
 
-        $file = $this->langDir.'/'.$code.'.json';
-        if (! is_file($file)) {
-            $code = 'en';
-            if (isset(self::$localeCache[$code])) {
-                return self::$localeCache[$code];
-            }
-            $file = $this->langDir.'/en.json';
-        }
+        /** @var array<string, string> $segments */
+        $segments = is_array($data) && is_array($data['segments'] ?? null) ? $data['segments'] : [];
+        $root = is_array($data) && is_string($data['root'] ?? null) && $data['root'] !== '' ? $data['root'] : 'search';
 
-        $raw = file_get_contents($file);
-        if ($raw === false) {
-            throw new InvalidArgumentException("Unable to load search locale file [{$file}].");
-        }
-
-        /** @var array{root?: string, segments?: array<string, string>} $decoded */
-        $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-        $segments = is_array($decoded['segments'] ?? null) ? $decoded['segments'] : [];
-        $root = is_string($decoded['root'] ?? null) && $decoded['root'] !== '' ? $decoded['root'] : 'search';
-
-        $entry = [
+        return [
             'root' => $root,
             'local_to_canonical' => $segments,
             'canonical_to_local' => array_flip($segments),
         ];
-
-        self::$localeCache[$code] = $entry;
-
-        return $entry;
     }
 
     public function parse(string $locale, ?string $tail): SearchQuery
