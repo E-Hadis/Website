@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\ApplyResponseDeliveryHeaders;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RejectZeroRttMutations;
 use App\Http\Middleware\RequireAdminMfa;
 use App\Http\Middleware\RequireVerifiedEmail;
@@ -20,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [
+            HandleInertiaRequests::class,
+        ]);
+
         $middleware->append([
             RejectZeroRttMutations::class,
             ApplyResponseDeliveryHeaders::class,

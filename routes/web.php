@@ -10,6 +10,7 @@ use App\Http\Controllers\DeliverySmokeController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Public\ComparisonController;
 use App\Http\Controllers\Public\DocumentationController;
+use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\PublicEntityController;
 use App\Http\Controllers\Public\PublicHadithController;
 use App\Http\Controllers\Public\PublicPrayerController;
@@ -36,14 +37,7 @@ $sessionlessMiddleware = [
 Route::withoutMiddleware($sessionlessMiddleware)
     ->middleware('sessionless.public')
     ->group(function (): void {
-        Route::get('/', function () {
-            return response()
-                ->json([
-                    'name' => 'e-hadis.net',
-                    'status' => 'skeleton',
-                ])
-                ->header('Cache-Control', 'private, no-store');
-        });
+        Route::get('/', [HomeController::class, 'index'])->name('public.home.root');
 
         Route::prefix('_health')->group(function (): void {
             Route::get('/live', [HealthController::class, 'live'])->name('health.live');
@@ -63,6 +57,7 @@ Route::withoutMiddleware($sessionlessMiddleware)
         Route::prefix('{locale}')
             ->where(['locale' => '[a-z]{2,3}'])
             ->group(function (): void {
+                Route::get('/', [HomeController::class, 'index'])->name('public.home');
                 // Path-based search (no query string, noindex, throttle:search)
                 Route::get('/ara/{tail?}', [PublicSearchController::class, 'show'])
                     ->where('tail', '.*')

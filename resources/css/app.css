@@ -1,9 +1,206 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../views';
+@source '../js/**/*.vue';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Brand & Accent */
+    --color-accent: #B68B4C;
+    --color-accent-soft: #D7BE92;
+
+    /* Light Palette (Parchment & Ottoman Crimson) */
+    --color-light-primary: #5B1B18;
+    --color-light-on-primary: #FFFFFF;
+    --color-light-primary-container: #EFE3D1;
+    --color-light-on-primary-container: #4A1412;
+    --color-light-secondary: #3A251E;
+    --color-light-on-secondary: #FFFFFF;
+    --color-light-secondary-container: #EAE0CE;
+    --color-light-on-secondary-container: #3A251E;
+    --color-light-tertiary: #7C571D;
+    --color-light-on-tertiary: #FFFFFF;
+    --color-light-tertiary-container: #F2E6D0;
+    --color-light-on-tertiary-container: #442B00;
+    --color-light-error: #BA1A1A;
+    --color-light-on-error: #FFFFFF;
+    --color-light-error-container: #FFDAD6;
+    --color-light-on-error-container: #93000A;
+    --color-light-background: #F6EFE2;
+    --color-light-on-background: #2A1B14;
+    --color-light-surface: #F6EFE2;
+    --color-light-surface-dim: #E4D7C3;
+    --color-light-surface-bright: #FBF7EE;
+    --color-light-surface-container-lowest: #FDFBF5;
+    --color-light-surface-container-low: #F3EBDC;
+    --color-light-surface-container: #EDE3D1;
+    --color-light-surface-container-high: #E6DAC5;
+    --color-light-surface-container-highest: #DFD1B9;
+    --color-light-on-surface: #2A1B14;
+    --color-light-surface-variant: #EADEC9;
+    --color-light-on-surface-variant: #5C493E;
+    --color-light-outline: #9B8571;
+    --color-light-outline-variant: #D4C3AD;
+    --color-light-inverse-surface: #3A251E;
+    --color-light-inverse-on-surface: #F6EFE2;
+    --color-light-inverse-primary: #E5B8B3;
+    --color-light-shadow: #2A1B14;
+    --color-light-scrim: #2A1B14;
+
+    /* Dark Palette */
+    --color-dark-primary: #FFB3AC;
+    --color-dark-on-primary: #5A1A17;
+    --color-dark-primary-container: #5B1B18;
+    --color-dark-on-primary-container: #FFDAD6;
+    --color-dark-secondary: #E2BFB4;
+    --color-dark-on-secondary: #412B24;
+    --color-dark-secondary-container: #5C433B;
+    --color-dark-on-secondary-container: #FCD8CD;
+    --color-dark-tertiary: #EFBE7A;
+    --color-dark-on-tertiary: #442B00;
+    --color-dark-tertiary-container: #452C00;
+    --color-dark-on-tertiary-container: #FFDDB2;
+    --color-dark-error: #FFB4AB;
+    --color-dark-on-error: #690005;
+    --color-dark-error-container: #93000A;
+    --color-dark-on-error-container: #FFDAD6;
+    --color-dark-background: #191211;
+    --color-dark-on-background: #EFDFDD;
+    --color-dark-surface: #191211;
+    --color-dark-surface-dim: #191211;
+    --color-dark-surface-bright: #403736;
+    --color-dark-surface-container-lowest: #130C0C;
+    --color-dark-surface-container-low: #221A19;
+    --color-dark-surface-container: #261E1D;
+    --color-dark-surface-container-high: #312827;
+    --color-dark-surface-container-highest: #3C3332;
+    --color-dark-on-surface: #EFDFDD;
+    --color-dark-surface-variant: #544341;
+    --color-dark-on-surface-variant: #DAC1BE;
+    --color-dark-outline: #A28C89;
+    --color-dark-outline-variant: #544341;
+    --color-dark-inverse-surface: #EFDFDD;
+    --color-dark-inverse-on-surface: #372E2D;
+    --color-dark-inverse-primary: #954741;
+    --color-dark-shadow: #000000;
+    --color-dark-scrim: #000000;
+
+    /* Border Radius */
+    --radius-sm: 4px;
+    --radius-DEFAULT: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-full: 9999px;
+
+    /* Spacing Scale */
+    --spacing-gutter-xs: 4px;
+    --spacing-gutter-sm: 8px;
+    --spacing-gutter-md: 16px;
+    --spacing-gutter-lg: 24px;
+    --spacing-gutter-xl: 32px;
+    --spacing-section: 48px;
+    --spacing-page-margin: 32px;
+
+    /* Typography Families */
+    --font-display: "EB Garamond", Georgia, serif;
+    --font-headline: "EB Garamond", Georgia, serif;
+    --font-title: "EB Garamond", Georgia, serif;
+    --font-body: "PT Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-label: "PT Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Spline Sans Mono", ui-monospace, SFMono-Regular, monospace;
+
+    /* Typography Scale */
+    --text-display-lg: 52px;
+    --text-display-lg--line-height: 60px;
+    --text-display-lg--letter-spacing: -0.5px;
+    --text-display-lg--font-weight: 600;
+
+    --text-display-lg-mobile: 32px;
+    --text-display-lg-mobile--line-height: 38px;
+    --text-display-lg-mobile--letter-spacing: -0.25px;
+    --text-display-lg-mobile--font-weight: 600;
+
+    --text-headline-lg: 36px;
+    --text-headline-lg--line-height: 44px;
+    --text-headline-lg--letter-spacing: -0.25px;
+    --text-headline-lg--font-weight: 600;
+
+    --text-headline-lg-mobile: 28px;
+    --text-headline-lg-mobile--line-height: 34px;
+    --text-headline-lg-mobile--font-weight: 600;
+
+    --text-headline-md: 28px;
+    --text-headline-md--line-height: 34px;
+    --text-headline-md--font-weight: 600;
+
+    --text-headline-sm: 22px;
+    --text-headline-sm--line-height: 28px;
+    --text-headline-sm--font-weight: 600;
+
+    --text-title-lg: 20px;
+    --text-title-lg--line-height: 26px;
+    --text-title-lg--font-weight: 600;
+
+    --text-title-md: 16px;
+    --text-title-md--line-height: 22px;
+    --text-title-md--font-weight: 700;
+
+    --text-body-lg: 19px;
+    --text-body-lg--line-height: 28px;
+    --text-body-lg--font-weight: 400;
+
+    --text-body-md: 15px;
+    --text-body-md--line-height: 22px;
+    --text-body-md--font-weight: 400;
+
+    --text-body-sm: 13px;
+    --text-body-sm--line-height: 18px;
+    --text-body-sm--font-weight: 400;
+
+    --text-label-lg: 14px;
+    --text-label-lg--line-height: 20px;
+    --text-label-lg--letter-spacing: 0.25px;
+    --text-label-lg--font-weight: 700;
+
+    --text-label-md: 13px;
+    --text-label-md--line-height: 18px;
+    --text-label-md--letter-spacing: 0.25px;
+    --text-label-md--font-weight: 600;
+
+    --text-label-sm: 11px;
+    --text-label-sm--line-height: 14px;
+    --text-label-sm--letter-spacing: 0.75px;
+    --text-label-sm--font-weight: 700;
+
+    --text-mono-md: 13px;
+    --text-mono-md--line-height: 18px;
+    --text-mono-md--font-weight: 400;
+
+    /* Motion */
+    --ease-state-change: ease-out;
+    --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.duration-state-change {
+    transition-duration: 150ms;
+}
+
+.duration-surface-enter {
+    transition-duration: 250ms;
+}
+
+.material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+}
+
+[hidden] {
+    display: none !important;
 }
