@@ -25,6 +25,7 @@ use App\Services\ReadModel\Builders\EntityUrlsProjectionBuilder;
 use App\Services\ReadModel\Builders\HadithProjectionBuilder;
 use App\Services\ReadModel\Builders\IsnadGraphBuilder;
 use App\Services\ReadModel\Builders\PersonProjectionBuilder;
+use App\Services\ReadModel\Builders\QuranSurahProjectionBuilder;
 use App\Services\ReadModel\Builders\SlugResolverProjectionBuilder;
 use App\Services\ReadModel\Builders\TopicProjectionBuilder;
 use App\Services\ReadModel\Builders\WorkProjectionBuilder;
@@ -55,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
                 new WorkProjectionBuilder($contributors),
                 new HadithProjectionBuilder,
                 new IsnadGraphBuilder,
+                new QuranSurahProjectionBuilder,
                 new TopicProjectionBuilder,
                 new EditionCatalogProjectionBuilder($contributors),
                 new SlugResolverProjectionBuilder($statusResolver),
