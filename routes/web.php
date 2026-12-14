@@ -7,6 +7,12 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DeliverySmokeController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Public\DocumentationController;
+use App\Http\Controllers\Public\PublicEntityController;
+use App\Http\Controllers\Public\PublicHadithController;
+use App\Http\Controllers\Public\PublicQuranController;
+use App\Http\Controllers\Public\PublicSearchController;
+use App\Http\Controllers\Public\SitemapController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -38,6 +44,66 @@ Route::withoutMiddleware($sessionlessMiddleware)
             Route::get('/live', [HealthController::class, 'live'])->name('health.live');
             Route::get('/ready', [HealthController::class, 'ready'])->name('health.ready');
         });
+
+        // Sitemaps (TASK-0509, 0 SQL at runtime)
+        Route::get('/sitemap.xml', [SitemapController::class, 'index'])
+            ->middleware('throttle:public-read')
+            ->name('sitemap.index');
+        Route::get('/sitemaps/{shard}.xml', [SitemapController::class, 'shard'])
+            ->where('shard', 'content-[0-9]+')
+            ->middleware('throttle:public-read')
+            ->name('sitemap.shard');
+
+        // Public sessionless read, search, and documentation routes (TASK-0504, 0506, 0508, 0510)
+        Route::prefix('{locale}')
+            ->where(['locale' => '[a-z]{2,3}'])
+            ->group(function (): void {
+                // Path-based search (no query string, noindex, throttle:search)
+                Route::get('/ara/{tail?}', [PublicSearchController::class, 'show'])
+                    ->where('tail', '.*')
+                    ->middleware('throttle:search')
+                    ->name('public.search.tr');
+                Route::get('/search/{tail?}', [PublicSearchController::class, 'show'])
+                    ->where('tail', '.*')
+                    ->middleware('throttle:search')
+                    ->name('public.search');
+
+                // Documentation (0 SQL, 0 runtime markdown parse)
+                Route::middleware('throttle:public-read')->group(function (): void {
+                    Route::get('/dokumantasyon/{slug?}', [DocumentationController::class, 'show'])
+                        ->where('slug', '.*')
+                        ->name('public.docs.tr');
+                    Route::get('/docs/{slug?}', [DocumentationController::class, 'show'])
+                        ->where('slug', '.*')
+                        ->name('public.docs');
+
+                    // Qur'an routes
+                    Route::get('/kuran/{slug}/meal', [PublicQuranController::class, 'meal'])->name('public.quran.meal');
+                    Route::get('/kuran/{slug}/ses', [PublicQuranController::class, 'audio'])->name('public.quran.audio');
+                    Route::get('/kuran/{slug}/okunus', [PublicQuranController::class, 'transliteration'])->name('public.quran.transliteration');
+                    Route::get('/kuran/{slug}/bilgi', [PublicQuranController::class, 'metadata'])->name('public.quran.metadata');
+                    Route::get('/kuran/{slug}/hadisler/kapsam/{scope}', [PublicQuranController::class, 'relations'])->name('public.quran.relations.scope');
+                    Route::get('/kuran/{slug}/hadisler', [PublicQuranController::class, 'relations'])->name('public.quran.relations');
+                    Route::get('/kuran/{slug}/{verse?}', [PublicQuranController::class, 'surah'])->name('public.quran.surah');
+                    Route::get('/quran/{slug}/{verse?}', [PublicQuranController::class, 'surah'])->name('public.quran.surah.en');
+
+                    // Hadith & Narration routes
+                    Route::get('/hadis/{slug}/isnad', [PublicHadithController::class, 'isnad'])->name('public.hadith.isnad');
+                    Route::get('/hadis/{slug}/baglantilar', [PublicHadithController::class, 'relations'])->name('public.hadith.relations');
+                    Route::get('/hadis/{slug}', [PublicHadithController::class, 'show'])->name('public.hadith.show');
+                    Route::get('/hadith/{slug}', [PublicHadithController::class, 'show'])->name('public.hadith.show.en');
+                    Route::get('/rivayet/{id}', [PublicHadithController::class, 'narration'])->name('public.narration.show');
+
+                    // Person (with stable ID fallback), Work, Topic routes
+                    Route::get('/raviler/id/{id}', [PublicEntityController::class, 'personByStableId'])->name('public.person.stable');
+                    Route::get('/ravi/{slug}', [PublicEntityController::class, 'person'])->name('public.person.show');
+                    Route::get('/narrator/{slug}', [PublicEntityController::class, 'person'])->name('public.person.show.en');
+                    Route::get('/eser/{slug}', [PublicEntityController::class, 'work'])->name('public.work.show');
+                    Route::get('/work/{slug}', [PublicEntityController::class, 'work'])->name('public.work.show.en');
+                    Route::get('/konu/{slug}', [PublicEntityController::class, 'topic'])->name('public.topic.show');
+                    Route::get('/topic/{slug}', [PublicEntityController::class, 'topic'])->name('public.topic.show.en');
+                });
+            });
 
         if (app()->environment(['local', 'testing'])) {
             Route::prefix('_test/delivery')->group(function (): void {

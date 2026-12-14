@@ -1,0 +1,11 @@
+{
+    "sections": [
+        {
+            "title": "Getting Started",
+            "items": [
+                { "title": "Overview", "slug": "index" },
+                { "title": "Hadith Tree & Isnad", "slug": "guide/hadith-tree" }
+            ]
+        }
+    ]
+}

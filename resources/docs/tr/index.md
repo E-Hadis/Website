@@ -1,12 +1,16 @@
 ---
-id: guide.index
-locale: tr
-title: e-hadis.net Dokümantasyon
-slug: index
-order: 1
+id: guide.overview
+title: E-Hadis Dokümantasyonuna Hoş Geldiniz
+description: Kaynak merkezli çok dilli İslam ilimleri arşivi kullanım kılavuzu.
 status: published
+order: 1
 ---
 
-# e-hadis.net Dokümantasyon
+# E-Hadis Nedir?
 
-Bu dizin `final` Docker image içinde korunur ve TASK-0508 ile Markdown dokümantasyon motoru tarafından sunulur.
+E-Hadis, Kur'an-ı Kerim, hadis rivayetleri, isnad zincirleri, şerhler ve tefsirleri kaynak atfı korunarak sunan çok dilli bir arşivdir.
+
+## Temel İlkeler
+
+- Her rivayet ve meal orijinal kaynağıyla birlikte gösterilir.
+- Eksik hüküm verileri hiçbir zaman zayıf veya uydurma olarak varsayılmaz.

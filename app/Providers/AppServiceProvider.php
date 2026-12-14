@@ -10,6 +10,7 @@ use App\Policies\ContributionPolicy;
 use App\Policies\EditorialPolicy;
 use App\Services\ReadModel\DatabaseSnapshotRecovery;
 use App\Services\ReadModel\SnapshotRecoveryInterface;
+use App\Services\Security\RouteRateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        RouteRateLimiter::register();
+
         RateLimiter::for('login', static function (Request $request): Limit {
             $email = strtolower(trim((string) $request->input('email', '')));
 

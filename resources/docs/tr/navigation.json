@@ -1,0 +1,13 @@
+{
+    "sections": [
+        {
+            "title": "Başlarken",
+            "items": [
+                { "title": "Genel Bakış", "slug": "index" },
+                { "title": "Arama Rehberi", "slug": "rehber/arama" },
+                { "title": "Hadis Ağacı ve İsnad", "slug": "rehber/hadis-agaci" },
+                { "title": "Kaynak ve Lisans İlkeleri", "slug": "rehber/kaynak-ve-lisans" }
+            ]
+        }
+    ]
+}
