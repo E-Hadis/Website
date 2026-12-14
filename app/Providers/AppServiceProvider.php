@@ -13,6 +13,7 @@ use App\Services\Import\ImportPipeline;
 use App\Services\Import\Mappers\AlemMapper;
 use App\Services\Import\Mappers\BookMapper;
 use App\Services\Import\Mappers\GradingMapper;
+use App\Services\Import\Mappers\HadithKgIsnadMapper;
 use App\Services\Import\Mappers\HadithNarrationMapper;
 use App\Services\Import\Mappers\MeaningGroupMapper;
 use App\Services\Import\Mappers\NarratorEvaluationMapper;
@@ -22,6 +23,7 @@ use App\Services\ReadModel\Builders\DictionaryProjectionBuilder;
 use App\Services\ReadModel\Builders\EditionCatalogProjectionBuilder;
 use App\Services\ReadModel\Builders\EntityUrlsProjectionBuilder;
 use App\Services\ReadModel\Builders\HadithProjectionBuilder;
+use App\Services\ReadModel\Builders\IsnadGraphBuilder;
 use App\Services\ReadModel\Builders\PersonProjectionBuilder;
 use App\Services\ReadModel\Builders\SlugResolverProjectionBuilder;
 use App\Services\ReadModel\Builders\TopicProjectionBuilder;
@@ -52,6 +54,7 @@ class AppServiceProvider extends ServiceProvider
                 new PersonProjectionBuilder,
                 new WorkProjectionBuilder($contributors),
                 new HadithProjectionBuilder,
+                new IsnadGraphBuilder,
                 new TopicProjectionBuilder,
                 new EditionCatalogProjectionBuilder($contributors),
                 new SlugResolverProjectionBuilder($statusResolver),
@@ -64,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
             $pipeline->registerMapper(new RawiMapper);
             $pipeline->registerMapper(new AlemMapper);
             $pipeline->registerMapper(new HadithNarrationMapper);
+            $pipeline->registerMapper(new HadithKgIsnadMapper);
             $pipeline->registerMapper(new MeaningGroupMapper);
             $pipeline->registerMapper(new GradingMapper);
             $pipeline->registerMapper(new NarratorEvaluationMapper);

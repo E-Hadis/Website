@@ -26,6 +26,7 @@ class HadithGrading extends Model
         'hadith_id',
         'narration_id',
         'hadith_text_id',
+        'chain_id',
         'scholar_id',
         'grade_term_id',
         'original_statement',
