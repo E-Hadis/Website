@@ -13,6 +13,7 @@ use App\Services\Import\ImportPipeline;
 use App\Services\Import\Mappers\AlemMapper;
 use App\Services\Import\Mappers\BookMapper;
 use App\Services\Import\Mappers\GradingMapper;
+use App\Services\Import\Mappers\HadithKgAyasMapper;
 use App\Services\Import\Mappers\HadithKgIsnadMapper;
 use App\Services\Import\Mappers\HadithNarrationMapper;
 use App\Services\Import\Mappers\MeaningGroupMapper;
@@ -28,6 +29,7 @@ use App\Services\ReadModel\Builders\PersonProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranAudioManifestProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranMetadataProjectionBuilder;
 use App\Services\ReadModel\Builders\QuranSurahProjectionBuilder;
+use App\Services\ReadModel\Builders\ScriptureRelationProjectionBuilder;
 use App\Services\ReadModel\Builders\SlugResolverProjectionBuilder;
 use App\Services\ReadModel\Builders\TopicProjectionBuilder;
 use App\Services\ReadModel\Builders\WorkProjectionBuilder;
@@ -61,6 +63,7 @@ class AppServiceProvider extends ServiceProvider
                 new QuranSurahProjectionBuilder,
                 new QuranMetadataProjectionBuilder,
                 new QuranAudioManifestProjectionBuilder,
+                new ScriptureRelationProjectionBuilder,
                 new TopicProjectionBuilder,
                 new EditionCatalogProjectionBuilder($contributors),
                 new SlugResolverProjectionBuilder($statusResolver),
@@ -78,6 +81,7 @@ class AppServiceProvider extends ServiceProvider
             $pipeline->registerMapper(new GradingMapper);
             $pipeline->registerMapper(new NarratorEvaluationMapper);
             $pipeline->registerMapper(new TopicMapper);
+            $pipeline->registerMapper(new HadithKgAyasMapper);
         });
     }
 
