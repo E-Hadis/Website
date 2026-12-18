@@ -83,9 +83,8 @@ function cycleIssue(dir) {
             <div class="md:col-span-7">
                 <div class="rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container">
                     <img
-                        src="https://lh3.googleusercontent.com/aida/ALJJyrBRPNTWgUSn5Ogzf4ocSUmKMiNucp3sw3K53kOMF-PfHBfBp7GvCpP0ZUC97zr92FEc1HvnrwfCSkK7HKNZWxtsym_YCZ2Xj9-qD92wCskKRP3nTfUsbS6Hgbp2iUcLAQDsI5MMGKJ2w2eEnlqFaTtOnwwRVApLgv777iowtYckL9-ACIldcKQt4uEekjStBrIfwkWi4obmIbko09D5CMAOY9_70LGttJJdJ1QXTNbdmeox97Rq_PjUb1U"
+                        src="/images/theme/featured_scholars.jpg"
                         alt="Avluda rahle başında ilim okuyan âlim ve talebeler"
-                        referrerpolicy="no-referrer"
                         class="w-full h-72 md:h-80 object-cover"
                         loading="lazy"
                     >
