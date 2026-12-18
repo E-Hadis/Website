@@ -71,8 +71,9 @@ final class LegacyOwnerQuranImporter
         $sourceVersionId = (int) $sourceVersion->id;
 
         $conn = DB::connection('pgsql_direct');
+        $conn->statement('SET synchronous_commit = off');
 
-        return $conn->transaction(function () use (
+        return (function () use (
             $conn,
             $sourceId,
             $sourceVersionId,
@@ -376,7 +377,7 @@ final class LegacyOwnerQuranImporter
             }
 
             return $counters;
-        });
+        })();
     }
 
     /**
