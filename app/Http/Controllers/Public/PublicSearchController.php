@@ -8,6 +8,7 @@ use App\Services\Search\SearchPath;
 use App\Services\Search\SearchService;
 use App\Services\Search\SearchUnavailableException;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -46,8 +47,8 @@ final class PublicSearchController
         }
 
         $canonicalPath = $this->searchPath->build($query);
-
-        return response()->json([
+        $props = [
+            'locale' => strtolower($locale),
             'canonical_path' => $canonicalPath,
             'query' => [
                 'locale' => $query->locale,
@@ -59,7 +60,22 @@ final class PublicSearchController
                 'per_page' => $query->perPage,
             ],
             'result' => $result,
-        ], 200, [
+        ];
+
+        if ($request->header('X-Inertia') !== null || str_contains((string) $request->header('Accept', ''), 'text/html')) {
+            app()->setLocale(strtolower($locale));
+
+            $resp = Inertia::render('Search', $props)->toResponse($request);
+            $resp->headers->add([
+                'Cache-Control' => 'public, max-age=60, s-maxage=300',
+                'Vary' => 'Accept-Encoding, X-Inertia',
+                'X-Robots-Tag' => 'noindex, follow',
+            ]);
+
+            return $resp;
+        }
+
+        return response()->json($props, 200, [
             'Cache-Control' => 'public, max-age=60, s-maxage=300',
             'Vary' => 'Accept-Encoding, X-Inertia',
             'X-Robots-Tag' => 'noindex, follow',
