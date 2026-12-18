@@ -11,10 +11,10 @@ defineProps({
 const activeDot = ref(0);
 
 const collections = [
-    { key: 'quran', title: "Kur'ân-ı Kerîm", image: '/images/theme/col_quran.jpg', alt: "Rahle üzerinde Kur'ân-ı Kerîm", href: 'kuran/fatiha' },
-    { key: 'hadith', title: 'Hadis Külliyatı', image: '/images/theme/col_hadith.jpg', alt: 'Ciltli Hadis Külliyatı kitapları', href: 'ara/tur/hadith' },
-    { key: 'sciences', title: 'İslâm İlimleri', image: '/images/theme/col_sciences.jpg', alt: 'Pirinç usturlab', href: 'dokumantasyon' },
-    { key: 'classics', title: 'Klasik Eserler', image: '/images/theme/col_classics.jpg', alt: 'Mühürlü klasik el yazması tomarları', href: 'ara/tur/work' },
+    { key: 'quran', title: "Kur'ân-ı Kerîm", image: '/images/theme/col_quran.jpg?v=2', alt: "Rahle üzerinde Kur'ân-ı Kerîm", href: 'kuran/fatiha' },
+    { key: 'hadith', title: 'Hadis Külliyatı', image: '/images/theme/col_hadith.jpg?v=2', alt: 'Ciltli Hadis Külliyatı kitapları', href: 'ara/tur/hadith' },
+    { key: 'sciences', title: 'İslâm İlimleri', image: '/images/theme/col_sciences.jpg?v=2', alt: 'Pirinç usturlab', href: 'dokumantasyon' },
+    { key: 'classics', title: 'Klasik Eserler', image: '/images/theme/col_classics.jpg?v=2', alt: 'Mühürlü klasik el yazması tomarları', href: 'ara/tur/work' },
 ];
 </script>
 
@@ -25,9 +25,9 @@ const collections = [
             <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center">
                 <div class="sm:col-span-5 flex justify-center">
                     <img
-                        src="/images/theme/manuscript_tulip_cards.jpg"
+                        src="/images/theme/manuscript_tulip_cards.jpg?v=2"
                         alt="Lale tezhipli el yazması sayfalar"
-                        class="w-40 h-52 object-contain mix-blend-multiply brightness-[1.08] contrast-[1.1]"
+                        class="w-40 h-52 object-contain mix-blend-multiply"
                         loading="lazy"
                     >
                 </div>
@@ -68,7 +68,7 @@ const collections = [
                         <img
                             :src="col.image"
                             :alt="col.alt"
-                            class="w-full h-24 object-contain mix-blend-multiply brightness-[1.08] contrast-[1.1] rounded-sm"
+                            class="w-full h-24 object-contain mix-blend-multiply rounded-sm"
                             loading="lazy"
                         >
                         <span class="font-title text-title-lg text-light-on-surface leading-tight">
@@ -98,9 +98,9 @@ const collections = [
         <div class="w-full max-w-7xl mx-auto px-page-margin">
             <div class="w-full [mask-image:linear-gradient(to_right,transparent_0%,black_4%,black_96%,transparent_100%)]">
                 <img
-                    src="/images/theme/bosphorus_panorama_hd.jpg"
+                    src="/images/theme/bosphorus_panorama_hd.jpg?v=2"
                     alt="Tarihi İstanbul silüeti ve Haliç gravürü"
-                    class="w-full h-52 object-cover object-center opacity-75 mix-blend-multiply brightness-[1.08] contrast-[1.1] [mask-image:linear-gradient(to_bottom,transparent_0%,black_35%,black_100%)]"
+                    class="w-full h-52 object-cover object-center opacity-75 mix-blend-multiply [mask-image:linear-gradient(to_bottom,transparent_0%,black_35%,black_100%)]"
                     loading="lazy"
                 >
             </div>
