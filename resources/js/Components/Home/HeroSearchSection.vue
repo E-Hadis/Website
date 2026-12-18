@@ -151,6 +151,7 @@ onBeforeUnmount(() => {
                 <img
                     src="https://lh3.googleusercontent.com/aida/ALJJyrDk9HYdc28tYUrAQFZ7HzDhLN8ALFpCmMhUXjuaObFPOmgcC3_UADQdJ9emvAwfA_yXmrrpyN4ij7CrdKuTGcn9jhTbo2IutvwyYiajY79Gvc4uZ1LkPAhCsYfWcvOKQZvHfOqNym4RHGgKyUSEzll3gU3WT7qRXtgwe7GNpHYXaQa0ptLV4asY_oVCso7UifThS72Z3L72QMIuC03ujGvysoyZFAdds5srVdDwsDAydg9HwXh9YSgg4Hw"
                     alt="Selvi ağaçları ve taş duvar gravürü"
+                    referrerpolicy="no-referrer"
                     class="w-full h-full object-contain object-left-top [mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)]"
                 >
             </div>
@@ -158,6 +159,7 @@ onBeforeUnmount(() => {
                 <img
                     src="https://lh3.googleusercontent.com/aida/ALJJyrB9jo4VqyOxG5swyGAnZseKifMRuoH0e4J0uktrgdD0qBzaLpik-LOPa6lH_ZDCWlvZqFqGYhOEwlHXasXdegYv8YCSeTKSKvfIjq4WFmQdNK_02eYwjHugUNJnUqFj6N3NNKuhgBIKDjXxcRKfxtdDi6u-hGqSah7nXVm-Oa79dfS1gHhRdAUVduf4giUohr6hR_UvYoG_ktM39f2xBWkngUc36jFcmNR5xWyJeKNvbFJPWDLJd82R_lU"
                     alt="Osmanlı camii silüeti gravürü"
+                    referrerpolicy="no-referrer"
                     class="w-full h-full object-contain object-right-top [mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)]"
                 >
             </div>
@@ -168,6 +170,7 @@ onBeforeUnmount(() => {
             <img
                 src="https://lh3.googleusercontent.com/aida/ALJJyrBIQHUGK3RCWFJ0ii3gPF0rxlx8sZYyd6TgsSh6JZf-wc3DSw1oj1No-nlx2kvo9NQa1VrWKOrZLn0UgPCoRKCqhdgXPk03ppB57SjvU8UhD-q9v2KAAolXpt08T66oz2LjyQ10hNS_UgnfGKKuajVNETd6R6xfzirQUPm1Zu2pySOmIkH_boJZQ7m1WOGxD-JiLOUYrsXSr3W5jxirHArjsU71uUt9FPE_AopHWeSvUZTxgNKslZV7kQ"
                 alt="Klasik Osmanlı tezhip kemer süslemesi"
+                referrerpolicy="no-referrer"
                 class="w-full h-72 object-contain object-top mx-auto opacity-35 [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]"
             >
         </div>

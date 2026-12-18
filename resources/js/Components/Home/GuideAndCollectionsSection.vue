@@ -27,6 +27,7 @@ const collections = [
                     <img
                         src="https://lh3.googleusercontent.com/aida/ALJJyrDvIYgZMYikgrXb1hm4Z7lqgx0oc-W4oweDg5OTw0fRWmbP_GATsL7FA_hfDjk7x3mCCQmHNsxmb7DPdDeqbwSW5lDBcjKxgh5_RiQrKMoAxJMbspjcvRa9xAHW7eNNi54xG_tgOuyJ0YZFX8x3mPXVh6MistzYAEZP5iZKF_qpeAZxflR-xdzwjpgW3CubVibcQsYW8WshaNURCmaDUGG7WWR-Snr1npSSheV0lK4CbXHTHvHcw33oGOL336wS"
                         alt="Lale tezhipli el yazması sayfalar"
+                        referrerpolicy="no-referrer"
                         class="w-40 h-52 object-contain"
                         loading="lazy"
                     >
@@ -68,6 +69,7 @@ const collections = [
                         <img
                             :src="col.image"
                             :alt="col.alt"
+                            referrerpolicy="no-referrer"
                             class="w-full h-24 object-contain"
                             loading="lazy"
                         >
@@ -100,6 +102,7 @@ const collections = [
                 <img
                     src="https://lh3.googleusercontent.com/aida/ALJJyrCJ4u-2TBDdwMlqGHSSWj5KxGMvbXWRk4rRAkkiyjjci3Xu6S6KKyeAUx3_shL78ByzUiEh4BLv3dWMnomUsfcgoZtZ8Hki-TTs4Y-GuVQ4KFqQHLRg7_wFHDPiK3z91W-E_cYTu0WnCpcJ6Wv_5sEqh-tc_LwOr6xt0dyS2f01LOy604CoWQVYTed4dU9SlK4IpKHc2VNXEArx5Fo7jRqrcgl13G6LFIACcFqnp6Oi8IbxzO_U0ddSQFMv3jk3"
                     alt="Tarihi İstanbul silüeti ve Haliç gravürü"
+                    referrerpolicy="no-referrer"
                     class="w-full h-52 object-cover object-bottom opacity-65 [mask-image:linear-gradient(to_bottom,transparent_0%,black_40%,black_100%)]"
                     loading="lazy"
                 >
