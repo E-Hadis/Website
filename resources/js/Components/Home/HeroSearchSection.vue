@@ -147,28 +147,28 @@ onBeforeUnmount(() => {
     <section class="relative overflow-visible bg-light-surface pt-gutter-md pb-section">
         <!-- Flanking Atmospheric Engravings -->
         <div class="pointer-events-none hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-7xl">
-            <div class="absolute left-0 top-0 w-72 h-full opacity-90 [mask-image:linear-gradient(to_right,black_65%,transparent_100%)]">
+            <div class="absolute left-0 top-0 w-72 h-full opacity-90 [mask-image:linear-gradient(to_right,transparent_0%,black_12%,black_62%,transparent_100%)]">
                 <img
                     src="/images/theme/hero_left_cypress.jpg"
                     alt="Selvi ağaçları ve taş duvar gravürü"
-                    class="w-full h-full object-contain object-left-top mix-blend-multiply [mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)]"
+                    class="w-full h-full object-contain object-left-top mix-blend-multiply brightness-[1.08] contrast-[1.1] [mask-image:linear-gradient(to_bottom,transparent_0%,black_8%,black_78%,transparent_100%)]"
                 >
             </div>
-            <div class="absolute right-0 top-0 w-80 h-full opacity-90 [mask-image:linear-gradient(to_left,black_65%,transparent_100%)]">
+            <div class="absolute right-0 top-0 w-80 h-full opacity-90 [mask-image:linear-gradient(to_left,transparent_0%,black_12%,black_62%,transparent_100%)]">
                 <img
                     src="/images/theme/hero_right_mosque.jpg"
                     alt="Osmanlı camii silüeti gravürü"
-                    class="w-full h-full object-contain object-right-top mix-blend-multiply [mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)]"
+                    class="w-full h-full object-contain object-right-top mix-blend-multiply brightness-[1.08] contrast-[1.1] [mask-image:linear-gradient(to_bottom,transparent_0%,black_8%,black_78%,transparent_100%)]"
                 >
             </div>
         </div>
 
         <!-- Enlarged Ottoman Tezhip Arch Background -->
-        <div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl z-0">
+        <div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl z-0 [mask-image:radial-gradient(ellipse_70%_80%_at_50%_30%,black_45%,transparent_100%)]">
             <img
                 src="/images/theme/hero_ottoman_arch.jpg"
                 alt="Klasik Osmanlı tezhip kemer süslemesi"
-                class="w-full h-72 object-contain object-top mx-auto opacity-35 mix-blend-multiply [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]"
+                class="w-full h-72 object-contain object-top mx-auto opacity-45 mix-blend-multiply brightness-[1.09] contrast-[1.12]"
             >
         </div>
 

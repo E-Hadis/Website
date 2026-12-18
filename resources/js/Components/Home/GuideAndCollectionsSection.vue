@@ -27,7 +27,7 @@ const collections = [
                     <img
                         src="/images/theme/manuscript_tulip_cards.jpg"
                         alt="Lale tezhipli el yazması sayfalar"
-                        class="w-40 h-52 object-contain mix-blend-multiply"
+                        class="w-40 h-52 object-contain mix-blend-multiply brightness-[1.08] contrast-[1.1]"
                         loading="lazy"
                     >
                 </div>
@@ -68,7 +68,7 @@ const collections = [
                         <img
                             :src="col.image"
                             :alt="col.alt"
-                            class="w-full h-24 object-contain mix-blend-multiply rounded-sm"
+                            class="w-full h-24 object-contain mix-blend-multiply brightness-[1.08] contrast-[1.1] rounded-sm"
                             loading="lazy"
                         >
                         <span class="font-title text-title-lg text-light-on-surface leading-tight">
@@ -100,7 +100,7 @@ const collections = [
                 <img
                     src="/images/theme/bosphorus_panorama_hd.jpg"
                     alt="Tarihi İstanbul silüeti ve Haliç gravürü"
-                    class="w-full h-52 object-cover object-center opacity-70 mix-blend-multiply [mask-image:linear-gradient(to_bottom,transparent_0%,black_35%,black_100%)]"
+                    class="w-full h-52 object-cover object-center opacity-75 mix-blend-multiply brightness-[1.08] contrast-[1.1] [mask-image:linear-gradient(to_bottom,transparent_0%,black_35%,black_100%)]"
                     loading="lazy"
                 >
             </div>
